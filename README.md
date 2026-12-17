@@ -5,15 +5,19 @@ A Wrapped-style year-in-review for pickleball players at clubs that book through
 
 **Live at https://dink.lmao.dev**
 
-1. Sign in on your club's PodPlay site in a desktop browser.
-2. Open the console and run [`src/extract.js`](src/extract.js). It saves
+1. On a computer, drag the **Pickleball Wrapped** button from the site to your
+   bookmarks bar.
+2. Sign in on your club's PodPlay site and click the bookmark. It saves
    `podplay-history.json` with your past sessions and who signed up for them.
+   (Or paste [`src/extract.js`](src/extract.js) into the browser console. The
+   bookmark runs the same code.)
 3. Drop that file on the page.
 
 The page works everything out in your browser: sessions, hours, months, your
 weekly streak, when and where you play, your path through the levels, your most
-frequent partners, coaches, private-court crew and season records. Nothing is
-uploaded anywhere.
+frequent partners, coaches, private-court crew and season records. It also
+makes story-sized images to share, with or without other players' names.
+Nothing is uploaded anywhere.
 
 The script saves other players as first name plus last initial, the way
 PodPlay's own app shows them. Full last names are never saved.
@@ -21,12 +25,14 @@ PodPlay's own app shows them. Full last names are never saved.
 ## Build
 
 ```
-python3 build.py      # writes public/index.html from src/
+python3 build.py              # writes public/ from src/
+python3 tools/make_images.py  # re-renders src/og.png and src/apple-touch-icon.png
 ```
 
-`src/template.html` is the page. `build.py` inlines `src/extract.js` (shown on
-the page with a Copy button) and `src/sample.json` (a made-up sample season the
-page opens on). Pushing to `main` deploys `public/` to GitHub Pages with
+`src/template.html` is the page. `build.py` fills in the bookmarklet (built from
+`src/extract.js`), the script shown for console use, the favicon and
+`src/sample.json` (a made-up sample season the page opens on), and copies the
+preview image and icons. Pushing to `main` deploys `public/` to GitHub Pages with
 `.github/workflows/pages.yml`.
 
 ## Caveats

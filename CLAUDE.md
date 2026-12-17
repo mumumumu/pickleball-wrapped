@@ -12,7 +12,15 @@ Static single-page site. No framework, no npm.
   with `Authorization: Bearer`, and downloads `podplay-history.json` in format
   `podplay-wrapped/1`.
 - `src/sample.json`: a made-up sample season, with no real people. Keep it that way.
-- `build.py` writes `public/index.html` (git-ignored). The GitHub Actions
+- The bookmarklet is `extract.js` with whole-line comments and indentation
+  stripped, URL-encoded by `build.py`. So `extract.js` must not rely on
+  comments ending a line of code, and anything it reports goes through `say()`
+  (alert + console), since bookmark users have no console open.
+- Story cards (share section) are drawn on canvas by the `CARDS` list in the
+  template from the `stats` object that `render()` fills.
+- `src/og.png` and `src/apple-touch-icon.png` come from `tools/make_images.py`.
+  Re-run it after changing the court drawing, title or favicon.
+- `build.py` writes `public/` (git-ignored). The GitHub Actions
   workflow builds and deploys `public/` to Pages on every push to `main`.
 
 Rules:
