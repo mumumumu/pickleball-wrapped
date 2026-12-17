@@ -15,8 +15,8 @@ weekly streak, when and where you play, your path through the levels, your most
 frequent partners, coaches, private-court crew and season records. Nothing is
 uploaded anywhere.
 
-The script saves other players as first name plus last initial by default.
-Change `"short"` to `"full"` on its `(async` line for full names.
+The script saves other players as first name plus last initial, the way
+PodPlay's own app shows them. Full last names are never saved.
 
 ## Build
 

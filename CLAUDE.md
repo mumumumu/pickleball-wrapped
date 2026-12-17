@@ -16,6 +16,8 @@ Static single-page site. No framework, no npm.
   workflow builds and deploys `public/` to Pages on every push to `main`.
 
 Rules:
+- Other players are always first name + last initial (`extract.js` saves them
+  that way and the page shortens anything longer). Don't add a full-name option.
 - Never commit real exports (`podplay-history*.json`). They hold other members' names.
 - Every value from an export is text. Escape it before it goes into innerHTML
   (`esc()` in the template).

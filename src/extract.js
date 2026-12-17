@@ -2,9 +2,9 @@
 // your venue's site (for example https://gotham.podplay.app). Saves a .json
 // file of your past sessions and who signed up for them.
 //
-// NAMES: "short" saves other players as first name + last initial (Ana R.).
-//        "full" saves full names.
-(async (NAMES = "short") => {
+// Other players are saved as first name + last initial (Ana R.), the way
+// PodPlay's own app shows them. Full last names are never saved.
+(async () => {
   // 1. Your login token, from the same browser store the site itself uses.
   const auth = await new Promise((ok, fail) => {
     const req = indexedDB.open("firebaseLocalStorageDb");
@@ -30,7 +30,6 @@
   const nameOf = (first, last, full) => {
     first = clean(first); last = clean(last);
     if (!first && !last) [first, ...last] = clean(full).split(" "), last = last.join(" ");
-    if (NAMES === "full") return clean(`${first} ${last}`);
     const f = first.split(" ")[0] || "";
     const l = last ? last[0].toUpperCase() + "." : "";
     return clean(`${f} ${l}`);
@@ -74,7 +73,7 @@
     });
 
   const out = { format: "podplay-wrapped/1", venue: venue.displayName || location.hostname,
-    you: nameOf(me.firstName, me.lastName, "") , names: NAMES, exported: new Date().toISOString(), events };
+    you: nameOf(me.firstName, me.lastName, "") , names: "short", exported: new Date().toISOString(), events };
   const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "podplay-history.json" });
   document.body.append(a); a.click(); a.remove();

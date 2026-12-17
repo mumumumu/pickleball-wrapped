@@ -35,20 +35,12 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 #bar .in{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 #bar .who{font-weight:600;margin-right:auto}
 #bar .who small{display:block;font-weight:400;font-size:13px;opacity:.75}
-.seg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
-.seg button{background:transparent;color:#fff;min-height:38px;padding:0 14px}
-.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
-.seg button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <div id="bar">
  <div class="in">
   <div class="who" id="who">Sample season<small>Made-up players and sessions. Load your file to see yours.</small></div>
   <label class="btn" for="file">Load your file<input id="file" type="file" accept=".json,application/json" hidden></label>
   <select id="year" aria-label="Year" hidden></select>
-  <div class="seg" role="group" aria-label="How to show names">
-   <button id="nmFull" aria-pressed="false">Full names</button>
-   <button id="nmShort" aria-pressed="true">First + initial</button>
-  </div>
   <button class="ghost" id="howBtn">How to get your file</button>
  </div>
 </div>
@@ -281,7 +273,7 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
    <li>Copy the script below, paste it into the console and press <kbd>Enter</kbd>. If the browser warns you about pasting, type <kbd>allow pasting</kbd> and paste again. It saves a file called podplay-history.json.</li>
    <li>Drop that file here, or use Load your file at the top.</li>
   </ol>
-  <p>The script only reads your own booking history, using the login you already have open, and saves it to your computer. Your file never leaves your browser here. Read the script before you run it, as you should with anything pasted into a console. To save full names instead of first names and last initials, change <code>"short"</code> to <code>"full"</code> on the line that starts with <code>(async</code>.</p>
+  <p>The script only reads your own booking history, using the login you already have open, and saves it to your computer. Your file never leaves your browser here. Read the script before you run it, as you should with anything pasted into a console. Other players are saved as first name and last initial, like PodPlay's own app shows them.</p>
   <div class="codehead"><h3>The script</h3><button id="copy">Copy script</button></div>
   <pre id="code">/*SCRIPT*/</pre>
   <label id="drop" for="file">Drop podplay-history.json here, or click to choose it</label>
@@ -312,8 +304,8 @@ const clock=(h,mi=0)=>`${h%12||12}${mi?':'+String(mi).padStart(2,'0'):''} ${h<12
 const shorten=n=>{const w=String(n).trim().split(/\s+/);if(w.length<2||/^[A-Z]\.$/.test(w[w.length-1]))return w.join(' ');return `${w[0]} ${w[1][0].toUpperCase()}.`};
 const plural=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
 
-let data=null,isSample=true,year=null,nameMode='short';
-const nm=n=>nameMode==='short'?shorten(n):n;
+let data=null,isSample=true,year=null;
+const nm=shorten;
 
 const LEVELS=[
  [/intro|clinic|101/i,'First class'],
@@ -337,10 +329,6 @@ function render(){
   const youFirst=String(data.you||'You').split(/\s+/)[0];
   const venue=data.venue||'PodPlay';
   $('who').innerHTML=isSample?`Sample season<small>Made-up players and sessions. Load your file to see yours.</small>`:`${esc(youFirst)}'s ${year} at ${esc(venue)}<small>${plural(all.length,'session')} in your file</small>`;
-  const short=data.names==='short';
-  $('nmFull').disabled=short;$('nmFull').title=short?'This file was saved with first names and last initials only':'';
-  if(short)nameMode='short';
-  $('nmFull').setAttribute('aria-pressed',nameMode==='full');$('nmShort').setAttribute('aria-pressed',nameMode==='short');
   if(!ev.length){$('h1').textContent='No sessions this year.';return}
 
   const n=ev.length,hours=Math.round(ev.reduce((a,e)=>a+e.hrs,0)),days=new Set(ev.map(e=>e.L.key)).size;
@@ -447,7 +435,7 @@ function render(){
 function load(obj,sample){
   if(!obj||!Array.isArray(obj.events)||!String(obj.format||'').startsWith('podplay-wrapped'))throw new Error("That file doesn't look like a podplay-history.json from the script.");
   if(!obj.events.length)throw new Error('That file has no past sessions in it.');
-  data=obj;isSample=sample;year=null;nameMode=obj.names==='full'?'full':'short';
+  data=obj;isSample=sample;year=null;
   render();
 }
 function show(err){$('err').hidden=!err;$('errMsg').textContent=err||''}
@@ -462,8 +450,6 @@ const drop=$('drop');
 ['dragleave','drop'].forEach(t=>addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===drop)drop.classList.remove('over')}));
 addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)readFile(f)});
 $('year').addEventListener('change',e=>{year=+e.target.value;render()});
-$('nmFull').addEventListener('click',()=>{nameMode='full';render()});
-$('nmShort').addEventListener('click',()=>{nameMode='short';render()});
 $('howBtn').addEventListener('click',()=>$('how').scrollIntoView({behavior:'smooth'}));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected: press Ctrl+C or Cmd+C'}setTimeout(()=>$('copy').textContent='Copy script',2500)});
 
