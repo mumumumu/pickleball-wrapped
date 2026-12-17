@@ -1,7 +1,8 @@
 """Build public/ (the Pickleball Wrapped site) from src/.
 
   python3 build.py                       the public site, which opens on the sample season
-  python3 build.py podplay-history.json  a private copy that opens on that export instead
+  python3 build.py club-a.json [club-b.json ...]
+                                         a private copy that opens on those exports instead
 """
 import html, json, pathlib, re, shutil, sys, urllib.parse
 
@@ -31,7 +32,7 @@ fills = {
     "FAVICON": urllib.parse.quote(re.sub(r"\s+", " ", read("favicon.svg").strip()), safe=" =:/'."),
     "PAGE": "".join(read(name) for name in SCRIPTS_SHARING_ONE_SCOPE),
     "SAMPLE": pack(read("sample.json")),
-    "EMBEDDED": pack(pathlib.Path(sys.argv[1]).read_text()) if len(sys.argv) > 1 else "null",
+    "EMBEDDED": pack(json.dumps([json.loads(pathlib.Path(f).read_text()) for f in sys.argv[1:]])) if len(sys.argv) > 1 else "null",
 }
 page = fill_placeholders_in_one_pass(read("template.html"), fills)
 

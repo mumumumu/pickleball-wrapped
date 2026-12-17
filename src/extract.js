@@ -87,7 +87,7 @@
       });
     if (!events.length) throw new Error("No past sessions found on this account.");
 
-    const out = { format: "podplay-wrapped/1", venue: venue.displayName || location.hostname,
+    const out = { format: "podplay-wrapped/1", club: location.hostname, venue: venue.displayName || location.hostname,
       you: nameOf(me.firstName, me.lastName, ""), exported: new Date().toISOString(), events };
     const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "podplay-history.json" });

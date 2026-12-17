@@ -25,7 +25,7 @@ const biggestLabel=(n,{my})=>`${word(n,'other player')} at ${my} biggest session
 const SECTIONS=[
  {id:'who',paint(s){
    $('who').innerHTML=s.sample?`Sample season<small>Made-up players and sessions. Load your file to see yours.</small>`
-     :`${esc(s.you)}'s ${s.year} at ${esc(s.venue)}<small>${plural(s.total,'session')} in your file</small>`;
+     :`${esc(s.you)}'s ${s.year} at ${esc(s.venue)}<small>${plural(s.total,'session')} in your ${word(parts.length,'file')}</small>`;
  }},
  {id:'hero',paint(s){
    const {n,first,last}=s;
@@ -65,8 +65,9 @@ const SECTIONS=[
  }},
  {id:'home',show:s=>s.locs.length,paint(s){
    const [[home,homeN]]=s.locs,many=s.locs.length>1;
-   $('hH').textContent=many?`${home} was home court.`:`Every session at ${home}.`;
-   $('hP').textContent=many?`${plural(homeN,'session')} there, ${Math.round(homeN/s.n*100)}% of your year.`:'';
+   $('hH').textContent=s.multi?`${s.clubs[0][0]} was home base.`:many?`${home} was home court.`:`Every session at ${home}.`;
+   $('hP').textContent=s.multi?`${s.clubs.map(([c,k])=>`${plural(k,'session')} at ${c}`).join(', ')}.`
+     :many?`${plural(homeN,'session')} there, ${Math.round(homeN/s.n*100)}% of your ${s.club?s.club+' sessions':'year'}.`:'';
    $('locs').innerHTML=s.locs.slice(0,5).map(([l,c])=>`<div><i style="width:${Math.max(c/homeN*100,18)}%">${esc(l)}</i><b>${c}</b></div>`).join('');
  }},
  {id:'level',show:s=>s.levels.length,paint(s){
@@ -82,7 +83,8 @@ const SECTIONS=[
    $('pTop').innerHTML=`<b>${esc(top.name)}</b> was your most frequent partner, in ${plural(top.n,'session')} since ${md(top.first)}.`;
    $('top').innerHTML=ppl.slice(0,10).map((p,i)=>`<li><span class="n">${i+1}</span><span class="who">${esc(p.name)}<small>first played ${md(p.first)}</small></span><span class="bar"><i style="width:${p.n/top.n*120}px"></i>${p.n}</span></li>`).join('');
    $('pNote').textContent='"Sessions together" means you were both signed up for the same session, not necessarily on the same court.'
-     +(ppl.some(p=>p.series)?' League and series members show up for every week of the series they joined.':'');
+     +(ppl.some(p=>p.series)?' League and series members show up for every week of the series they joined.':'')
+     +(s.multi?' Each club has its own PodPlay accounts, so someone you played with at two clubs is counted at each.':'');
  }},
  {id:'coach',show:s=>s.coaches.length||s.crew.length,paint(s){
    $('cH').textContent=s.coaches.length&&s.crew.length?'The coaches and the crew.':s.coaches.length?'Your coaches.':'Your private court crew.';
@@ -99,7 +101,7 @@ const SECTIONS=[
  {id:'records',paint(s){
    const {biggest:big,doubles:dbl,hours}=s,bigN=big.others.length,[usual,usualN]=s.usual;
    $('recs').innerHTML=tiles([
-     bigN&&[bigN,biggestLabel(bigN,YOU),`${big.name||'A session'} on ${md(big.when)}${big.location?` at ${big.location}`:''}.`],
+     bigN&&[bigN,biggestLabel(bigN,YOU),`${big.name||'A session'} on ${md(big.when)}${big.location?` at ${big.location}`:''}${s.multi?` (${big.club})`:''}.`],
      dbl.length&&[dbl.length,word(dbl.length,'doubleheader day'),`Two or more sessions in one day: ${dbl.slice(0,8).map(md).join(', ')}${dbl.length>8?' and more':''}.`],
      [plural(usual,'hr'),'your usual session',`${plural(usualN,'session')} ran that long. In all, ${plural(hours,'hour')}`
        +(hours>=24?`, about ${(hours/24).toFixed(1)} days of nonstop pickleball.`:' on court.')]
@@ -108,7 +110,7 @@ const SECTIONS=[
  {id:'end',paint(s){
    $('eH').innerHTML=`See you in the kitchen <b>in ${s.year+1}.</b>`;
    $('eP').textContent=s.sample?'A made-up sample season. Scroll down to make your own.'
-     :`Built from your ${s.venue} booking history: ${plural(s.n,'session')}, ${dateRange(s.first.when,s.last.when)}, ${s.year}.`;
+     :`Built from your ${s.venue} booking ${word(s.clubs.length,'history','histories')}: ${plural(s.n,'session')}, ${dateRange(s.first.when,s.last.when)}, ${s.year}.`;
  }}
 ];
 
@@ -188,7 +190,7 @@ const CARDS=[
      [String(s.wkend),word(s.wkend,'weekend session')],
      s.topDays.length===1&&[DOWF[s.topDays[0]],'my day on court'],
      [clock(s.starts[0][0]),'my usual start time'],
-     s.locs.length&&[s.locs[0][0],'home court'],
+     s.multi?[s.clubs[0][0],'my home club']:s.locs.length&&[s.locs[0][0],'home court'],
      coach&&[coach.name,`coached me ${plural(coach.n,'time')}`],
      bigN&&[String(bigN),biggestLabel(bigN,ME)]
    ].filter(Boolean).forEach(([b,l],i)=>row(c,b,l,520+i*215,K.ball,'rgba(255,255,255,.85)'));
@@ -221,33 +223,57 @@ async function sendCards(canvases){
   for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,250))}
 }
 
-let file,year;
+// parts: one entry per club file, {raw, part}. file: the clubs combined. club: the picker ('' = all).
+let parts=[],file,year,club='';
 const SAVED='ppw-data';
+const yearsFor=c=>[...new Set(file.events.filter(e=>!c||e.club===c).map(e=>e.when.y))].sort((a,b)=>b-a);
 
 function render(){
-  const s=compute(file,year);
-  $('year').hidden=file.years.length<2;
-  $('year').innerHTML=file.years.map(y=>`<option${y===year?' selected':''}>${y}</option>`).join('');
+  const years=yearsFor(club);
+  if(!years.includes(year))year=defaultYear({...file,years,events:file.events.filter(e=>!club||e.club===club)});
+  const s=compute(file,year,club);
+  $('club').hidden=parts.length<2;
+  $('club').innerHTML=`<option value="">All clubs</option>`+parts.map(p=>`<option${p.part.venue===club?' selected':''}>${esc(p.part.venue)}</option>`).join('');
+  $('year').hidden=years.length<2;
+  $('year').innerHTML=years.map(y=>`<option${y===year?' selected':''}>${y}</option>`).join('');
+  $('chips').hidden=file.sample;
+  $('chips').innerHTML=file.sample?'':parts.map((p,i)=>`<span>${esc(p.part.venue)} <b>${p.part.events.length}</b><button data-i="${i}" aria-label="Remove ${esc(p.part.venue)}">×</button></span>`).join('');
+  $('fileLabel').textContent=file.sample?'Load your file':'Add another club';
   for(const sec of SECTIONS){const on=!sec.show||!!sec.show(s);$(sec.id).hidden=!on;if(on)sec.paint(s)}
   document.title=s.sample?'Pickleball Wrapped':`${s.you}'s ${year} · Pickleball Wrapped`;
   drawCards(s);
 }
-function load(obj,sample){
-  file={...readExport(obj),sample};year=defaultYear(file);
+function use(list,sample){
+  parts=list;club='';year=undefined;
+  file={...combine(parts.map(p=>p.part)),sample};
   render();
 }
+const toPart=raw=>({raw,part:readExport(raw)});
+function save(){try{localStorage.setItem(SAVED,JSON.stringify(parts.map(p=>p.raw)))}catch(e){}}
+// A newer export from a club that's already loaded replaces the old one.
+function add(raws){
+  const next=file.sample?[]:[...parts];
+  for(const raw of raws){const p=toPart(raw),i=next.findIndex(q=>q.part.key===p.part.key);if(i<0)next.push(p);else next[i]=p}
+  use(next,false);save();
+}
 function show(err){$('err').hidden=!err;$('errMsg').textContent=err||''}
-async function readFile(f){
-  try{const obj=JSON.parse(await f.text());load(obj,false);show('');try{localStorage.setItem(SAVED,JSON.stringify(obj))}catch(e){}scrollTo({top:0,behavior:'smooth'})}
+async function readFiles(list){
+  try{add(await Promise.all([...list].map(async f=>JSON.parse(await f.text()))));show('');scrollTo({top:0,behavior:'smooth'})}
   catch(e){show(e instanceof BadFile?e.message:"Couldn't read that file. Make sure it's the podplay-history.json the script saved.")}
 }
 
-$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''});
+$('file').addEventListener('change',e=>{if(e.target.files.length)readFiles(e.target.files);e.target.value=''});
 const drop=$('drop');
 ['dragenter','dragover'].forEach(t=>addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===drop)drop.classList.remove('over')}));
-addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)readFile(f)});
+addEventListener('drop',e=>{const fs=e.dataTransfer?.files;if(fs&&fs.length)readFiles(fs)});
 $('year').addEventListener('change',e=>{year=+e.target.value;render()});
+$('club').addEventListener('change',e=>{club=e.target.value;render()});
+$('chips').addEventListener('click',e=>{
+  const i=e.target.dataset?.i;if(i===undefined)return;
+  const rest=parts.filter((_,j)=>j!==+i);
+  if(rest.length){use(rest,false);save()}else{try{localStorage.removeItem(SAVED)}catch(e){}use([toPart(parsed('sample'))],true)}
+});
 $('howBtn').addEventListener('click',()=>$('how').scrollIntoView({behavior:'smooth'}));
 $('shareBtn').addEventListener('click',()=>$('share').scrollIntoView({behavior:'smooth'}));
 $('copy').addEventListener('click',async()=>{
@@ -260,6 +286,7 @@ $('saveAll').addEventListener('click',()=>sendCards([...document.querySelectorAl
 $('bm').addEventListener('click',e=>{e.preventDefault();$('bmHint').innerHTML="Drag the button to your bookmarks bar rather than clicking it here. Then click the bookmark on your club's PodPlay site."});
 
 const parsed=id=>JSON.parse($(id).textContent);
-const stored=()=>{try{return JSON.parse(localStorage.getItem(SAVED))}catch(e){return null}};
-const opens=obj=>{try{load(obj,false);return true}catch(e){return false}};
-if(!opens(parsed('embedded'))&&!opens(stored()))load(parsed('sample'),true);
+const asList=v=>v==null?[]:Array.isArray(v)?v:[v];
+const opens=raws=>{try{if(!raws.length)return false;use(raws.map(toPart),false);return true}catch(e){return false}};
+const stored=()=>{try{return asList(JSON.parse(localStorage.getItem(SAVED)))}catch(e){return []}};
+if(!opens(asList(parsed('embedded')))&&!opens(stored()))use([toPart(parsed('sample'))],true);

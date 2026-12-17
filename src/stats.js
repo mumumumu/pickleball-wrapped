@@ -14,7 +14,7 @@ const roster=(events,peopleIn)=>[...group(events.flatMap(e=>peopleIn(e).map(p=>(
   .sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name));
 
 const LEVELS=[
- [/intro|clinic|101/i,'First class'],
+ [/intro|clinic|101/i,'First clinic'],
  [/(?<!advanced\s)beginner/i,'Beginner'],
  [/advanced\s+beginner/i,'Advanced Beginner'],
  [/low(er)?[\s-]+intermediate/i,'Low Intermediate'],
@@ -24,24 +24,34 @@ const LEVELS=[
  [/\b([2-5]\.[05])\b/,null],
  [/league|ladder/i,'League']
 ];
-const levelsOf=name=>LEVELS.flatMap(([re,label])=>{const m=name.match(re);return m?[label||m[1]+' level']:[]});
+// "Road to Intermediate", "Path to 3.5" or "Prep for Advanced" name a goal, not the level being played.
+const GOAL=/\b(?:(?:road|path|journey|bridge)\s+to|towards?|prep(?:aring)?\s+for)\b.*$/i;
+const levelsOf=name=>{const n=name.replace(GOAL,'');return LEVELS.flatMap(([re,label])=>{const m=n.match(re);return m?[label||m[1]+' level']:[]})};
 
 class BadFile extends Error{}
 
-function session(e){
+function session(e,club){
   const t=Date.parse(e.start),hrs=Math.max(0,(Date.parse(e.end)-t)/36e5);
   if(Number.isNaN(hrs))throw new RangeError('no start or end time');
-  const players=e.players.map(p=>({id:p.id,name:firstAndInitial(p.name),role:p.role}));
-  return {name:e.name||'',kind:e.kind||'',location:e.location||'',t,hrs,when:local(e.start,e.tz),
+  const players=e.players.map(p=>({id:club+'|'+p.id,name:firstAndInitial(p.name),role:p.role}));
+  return {club,name:e.name||'',kind:e.kind||'',location:(e.location||'').replace(/,\s*[A-Z]{2}$/,''),t,hrs,when:local(e.start,e.tz),
     coaches:players.filter(p=>p.role==='coach'),others:players.filter(p=>p.role!=='coach')};
 }
 function readExport(obj){
   if(!obj||!Array.isArray(obj.events)||!String(obj.format||'').startsWith('podplay-wrapped'))throw new BadFile("That file doesn't look like a podplay-history.json from the script.");
   if(!obj.events.length)throw new BadFile('That file has no past sessions in it.');
   let events;
-  try{events=obj.events.map(session).sort((a,b)=>a.t-b.t)}
+  const venue=String(obj.venue||'PodPlay');
+  try{events=obj.events.map(e=>session(e,venue)).sort((a,b)=>a.t-b.t)}
   catch(e){throw new BadFile("That file has a session this page can't read.")}
-  return {venue:obj.venue||'PodPlay',you:String(obj.you||'You').split(/\s+/)[0],events,
+  return {venue,key:String(obj.club||venue),you:String(obj.you||'You').split(/\s+/)[0],events,
+    years:[...new Set(events.map(e=>e.when.y))].sort((a,b)=>b-a)};
+}
+// Several clubs' exports as one. PodPlay gives each club its own accounts, so the
+// same person has a different id at each club and is counted once per club.
+function combine(parts){
+  const events=parts.flatMap(p=>p.events).sort((a,b)=>a.t-b.t);
+  return {venue:parts.map(p=>p.venue).join(' + '),clubs:parts.map(p=>p.venue),you:parts[0].you,events,
     years:[...new Set(events.map(e=>e.when.y))].sort((a,b)=>b-a)};
 }
 
@@ -52,8 +62,10 @@ function defaultYear(file,now=new Date()){
   return prev&&barelyStarted?prev:newest;
 }
 
-function compute(file,year){
-  const ev=file.events.filter(e=>e.when.y===year),n=ev.length,first=ev[0],last=ev[n-1];
+function compute(file,year,club){
+  const ev=file.events.filter(e=>e.when.y===year&&(!club||e.club===club)),n=ev.length,first=ev[0],last=ev[n-1];
+  const clubs=tally(ev,e=>e.club),multi=clubs.length>1;
+  const venue=!multi?clubs[0][0]:clubs.length===2?`${clubs[0][0]} + ${clubs[1][0]}`:`${clubs[0][0]} + ${clubs.length-1} more`;
 
   const weeks=[...new Set(ev.map(e=>e.when.weekNumber))].sort((a,b)=>a-b);
   let best=[weeks[0],weeks[0]],run=weeks[0];
@@ -69,14 +81,14 @@ function compute(file,year){
   const priv=ev.filter(e=>/PRIVATE|BOOKING/.test(e.kind));
   const biggest=ev.reduce((a,e)=>e.others.length>a.others.length?e:a);
 
-  return {venue:file.venue,you:file.you,sample:file.sample,total:file.events.length,year,n,first,last,
+  return {venue,club:club||'',clubs,multi,you:file.you,sample:file.sample,total:file.events.length,year,n,first,last,
     hours:Math.round(ev.reduce((a,e)=>a+e.hrs,0)),days:perDay.length,
     weeks,best,streak:best[1]-best[0]+1,span:weeks[weeks.length-1]-weeks[0]+1,
     months,topMonth:months.reduce((a,x)=>x[1]>a[1]?x:a),
     byDow,topDays:byDow.flatMap((c,i)=>c===dowMax?[i]:[]),wkend:byDow[5]+byDow[6],
     starts:tally(ev,e=>e.when.minuteOfDay),earliest:ev.reduce((a,e)=>e.when.minuteOfDay<a.when.minuteOfDay?e:a),
     early:ev.filter(e=>e.when.h<9).length,evening:ev.filter(e=>e.when.h>=17).length,
-    locs:tally(ev.filter(e=>e.location),e=>e.location),
+    locs:tally(ev.filter(e=>e.location),e=>multi?`${e.location} (${e.club})`:e.location),
     levels:levelsReachedAfterOpening,
     people:roster(ev,e=>e.others),coaches:roster(ev,e=>e.coaches),
     privN:priv.length,crew:roster(priv,e=>e.others),

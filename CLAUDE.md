@@ -8,8 +8,9 @@ Static single-page site. No framework, no npm.
   `/*EMBEDDED*/`. `/*EMBEDDED*/` stays `null` for the public site;
   `python3 build.py some-export.json` builds a private copy that opens on it.
 - `src/stats.js`: works out the numbers, with no DOM. `readExport()` is the
-  only function that reads and checks an export. `compute(file, year)` returns
-  the `stats` object for a year. `tools/check.js` runs both under node against
+  only function that reads and checks an export (one club per file).
+  `combine(parts)` merges clubs, and `compute(file, year, club?)` returns the
+  `stats` object for a year, optionally for one club. `tools/check.js` runs both under node against
   the sample.
 - `src/page.js`: draws `stats`. `SECTIONS` lists the page's sections (`id`,
   optional `show(s)`, `paint(s)`) and `CARDS` lists the story images (`key`,
@@ -29,6 +30,12 @@ Static single-page site. No framework, no npm.
   Re-run it after changing the court drawing, title or favicon.
 - `build.py` writes `public/` (git-ignored). The GitHub Actions
   workflow builds and deploys `public/` to Pages on every push to `main`.
+
+- Clubs: each export is one club (`club` is its podplay.app host; older files
+  fall back to `venue`). PodPlay gives each club separate accounts, so the same
+  person has a different id at each club. Player ids are prefixed with the
+  club and never merged across clubs, not even by name ("Ana R." at two clubs
+  may be two people). Loading a club that's already loaded replaces it.
 
 Rules:
 - Other players are always first name + last initial (`extract.js` saves them

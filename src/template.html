@@ -48,15 +48,21 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 #bar .in{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 #bar .who{font-weight:600;margin-right:auto}
 #bar .who small{display:block;font-weight:400;font-size:13px;opacity:.75}
+#bar .chips{gap:8px;margin-top:10px}
+.chips span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:999px;padding:0 4px 0 14px;font-size:14px;font-weight:600}
+.chips span b{color:var(--ball)}
+.chips button{min-height:36px;width:36px;padding:0;justify-content:center;background:transparent;color:#fff;font-size:18px}
 </style>
 <div id="bar">
  <div class="in">
   <div class="who" id="who">Sample season<small>Made-up players and sessions. Load your file to see yours.</small></div>
-  <label class="btn" for="file">Load your file<input id="file" type="file" accept=".json,application/json" hidden></label>
+  <label class="btn" for="file"><span id="fileLabel">Load your file</span><input id="file" type="file" accept=".json,application/json" multiple hidden></label>
+  <select id="club" aria-label="Club" hidden></select>
   <select id="year" aria-label="Year" hidden></select>
   <button class="ghost" id="shareBtn">Share images</button>
   <button class="ghost" id="howBtn">How to get your file</button>
  </div>
+ <div class="in chips" id="chips" hidden></div>
 </div>
 <div id="err" class="band" style="background:var(--coral);color:var(--ink);padding-block:16px" hidden><div class="in" id="errMsg"></div></div>
 
@@ -313,7 +319,7 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
    <li>Click the Pickleball Wrapped bookmark. After a few seconds it saves a file called podplay-history.json and tells you how many sessions it found.</li>
    <li>Come back here and drop that file below, or use Load your file at the top.</li>
   </ol>
-  <label id="drop" for="file">Drop podplay-history.json here, or click to choose it</label>
+  <label id="drop" for="file">Drop podplay-history.json here, or click to choose it. Played at more than one PodPlay club? Run the bookmark on each club's site and drop all the files.</label>
   <p>The bookmark only reads your own booking history, using the login you already have open, and saves it to your computer. Your file never leaves your browser here. The bookmark saves other players as first name and last initial, the way PodPlay's own app shows them.</p>
   <details>
    <summary>Rather paste it into the console?</summary>
