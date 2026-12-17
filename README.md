@@ -16,8 +16,7 @@ A Wrapped-style year-in-review for pickleball players at clubs that book through
 The page works everything out in your browser: sessions, hours, months, your
 weekly streak, when and where you play, your path through the levels, your most
 frequent partners, coaches, private-court crew and season records. It also
-makes story-sized images to share.
-It uploads nothing.
+makes story-sized images to share. It uploads nothing.
 
 The script saves other players as first name plus last initial, the way
 PodPlay's own app shows them. It never saves full last names.
@@ -35,7 +34,8 @@ and the sample season. It also copies the preview image and icons.
 
 `src/stats.js` works out the numbers and `src/page.js` draws them. The
 bookmarklet comes from `src/extract.js`. `src/sample.json` is the made-up season
-the page opens on. `node tools/check.js` checks the numbers against the sample. Pushing to `main` deploys `public/` to GitHub Pages with
+the page opens on. `node tools/check.js` checks the numbers against the sample.
+Pushing to `main` deploys `public/` to GitHub Pages with
 `.github/workflows/pages.yml`.
 
 ## Caveats
