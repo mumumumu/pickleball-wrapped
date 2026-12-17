@@ -60,8 +60,8 @@ function milestonesOf(ev){
   add(firstOf(/LEAGUE_NIGHT/),'First league night',3);
   add(firstOf(/PRIVATE|BOOKING/),'First court booking',2);
   const perDay=new Map();add(ev.find(e=>{const k=e.when.key;perDay.set(k,(perDay.get(k)||0)+1);return perDay.get(k)===2}),'First doubleheader',2);
-  add(reach(ev,e=>e.hrs,24),'A full day of pickleball',4);
-  add(reach(ev,e=>e.hrs,168),'A full week of pickleball',5);
+  add(reach(ev,e=>e.hrs,24),"24 hours on court (a full day's worth)",4);
+  add(reach(ev,e=>e.hrs,168),"168 hours on court (a full week's worth)",5);
   const sess=roundNumber(ev,'sessions',()=>1);sess&&add(sess.e,`${ord(sess.n)} session`,4);
   const hrs=roundNumber(ev,'hours',e=>e.hrs);hrs&&hrs.n!==24&&add(hrs.e,`${ord(hrs.n)} hour on court`,3);
   const met=new Set(),firstMet=[];
