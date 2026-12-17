@@ -141,21 +141,24 @@ function wrapText(c,text,x,y,maxW,lh){
 }
 const FONT_STEP=4,SMALLEST_FONT=44;
 function fitFont(c,text,weight,size,maxW){for(;;size-=FONT_STEP){c.font=AF(weight,size);if(c.measureText(text).width<=maxW||size<=SMALLEST_FONT)return}}
-// A ball seen from the front: one hole in the middle, a ring of 6 around it and a
-// ring of 12 near the edge, squashed toward the rim so it reads as a sphere.
-const BALL_HOLES=[[0,0],...[0,1,2,3,4,5].map(i=>[.44,i*Math.PI/3+Math.PI/6]),...Array.from({length:12},(_,i)=>[.8,i*Math.PI/6])];
+// An indoor ball: 26 holes spread evenly over a sphere, turned a little, drawn flat.
+// Holes toward the edge are squashed, so the flat ball still reads as round.
+const BALL_HOLES=(()=>{
+  const n=26,out=[],[ax,ay]=[-.35,.4];
+  for(let i=0;i<n;i++){
+    let y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=i*Math.PI*(3-Math.sqrt(5)),x=Math.cos(t)*r,z=Math.sin(t)*r;
+    [y,z]=[y*Math.cos(ax)-z*Math.sin(ax),y*Math.sin(ax)+z*Math.cos(ax)];
+    [x,z]=[x*Math.cos(ay)+z*Math.sin(ay),-x*Math.sin(ay)+z*Math.cos(ay)];
+    if(z>.1)out.push([x,y,z]);
+  }
+  return out;
+})();
 function drawBall(c,x,y,r){
   c.save();
-  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+r*1.12,r*.85,r*.16,0,0,7);c.fill();
-  const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#f4ff96');g.addColorStop(1,'#b5cf0c');
-  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
-  c.beginPath();c.arc(x,y,r,0,7);c.clip();
-  for(const [d,a] of BALL_HOLES){
-    const hx=x+Math.cos(a)*d*r,hy=y+Math.sin(a)*d*r,squash=Math.sqrt(1-d*d),hr=r*.085;
-    c.fillStyle='#8fa50b';c.beginPath();c.ellipse(hx,hy,hr*squash,hr,a,0,7);c.fill();
-  }
-  const rim=c.createRadialGradient(x,y,r*.7,x,y,r);rim.addColorStop(0,'rgba(0,0,0,0)');rim.addColorStop(1,'rgba(60,70,0,.25)');
-  c.fillStyle=rim;c.fillRect(x-r,y-r,2*r,2*r);
+  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+r*1.12,r*.8,r*.15,0,0,7);c.fill();
+  c.fillStyle=K.ball;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.clip();
+  c.fillStyle='#9db514';
+  for(const [hx,hy,z] of BALL_HOLES){c.beginPath();c.ellipse(x+hx*r,y+hy*r,r*.14*z,r*.14,Math.atan2(hy,hx),0,7);c.fill()}
   c.restore();
 }
 function right(c,text,y){c.textAlign='right';c.fillText(text,W-M,y);c.textAlign='left'}
