@@ -319,10 +319,18 @@ const LEVELS=[
  [/league|ladder/i,'League']
 ];
 
+// Open on the newest year, unless it's early in a year that has barely started:
+// in January or February, a year with fewer than 10 sessions gives way to the one before.
+function defaultYear(years,all){
+  const now=new Date(),newest=years[0];
+  if(years.length>1&&newest===now.getFullYear()&&now.getMonth()<2&&all.filter(e=>e.L.y===newest).length<10)return years[1];
+  return newest;
+}
+
 function render(){
   const all=data.events.map(e=>({...e,L:local(e.start,e.tz),hrs:Math.max(0,(Date.parse(e.end)-Date.parse(e.start))/36e5)}));
   const years=[...new Set(all.map(e=>e.L.y))].sort((a,b)=>b-a);
-  if(!years.includes(year))year=years[0];
+  if(!years.includes(year))year=defaultYear(years,all);
   $('year').hidden=years.length<2;
   $('year').innerHTML=years.map(y=>`<option${y===year?' selected':''}>${y}</option>`).join('');
   const ev=all.filter(e=>e.L.y===year).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
