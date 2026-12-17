@@ -303,6 +303,7 @@ const fromWk=w=>{const dn=w*7-3,dt=new Date(dn*864e5);return `${MON[dt.getUTCMon
 const clock=(h,mi=0)=>`${h%12||12}${mi?':'+String(mi).padStart(2,'0'):''} ${h<12?'AM':'PM'}`;
 const shorten=n=>{const w=String(n).trim().split(/\s+/);if(w.length<2||/^[A-Z]\.$/.test(w[w.length-1]))return w.join(' ');return `${w[0]} ${w[1][0].toUpperCase()}.`};
 const plural=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
+const dateRange=(a,b)=>a.key===b.key?`on ${md(a)}`:`${md(a)} to ${md(b)}`;
 
 let data=null,isSample=true,year=null;
 const nm=shorten;
@@ -351,12 +352,13 @@ function render(){
 
   $('kick').textContent=`${venue} · ${youFirst}'s ${year}`;
   $('h1').innerHTML=`${plural(n,'session')}. <b>${plural(hours,'hour')} on court.</b>`;
-  $('heroLede').textContent=`From ${first.name||'your first session'} on ${md(first.L)} to ${md(last.L)}, here's your season in numbers.`;
-  $('heroStats').innerHTML=[[days,'days you played'],[people.size,'people you shared a session with'],[streak,streak===1?'week, your best streak':'weeks in a row, your best streak']].map(([v,l])=>`<div><div class="big">${v}</div><span>${l}</span></div>`).join('');
+  $('heroLede').textContent=n===1?`One session, ${first.name?first.name+' ':''}on ${md(first.L)}. Here's how it went.`:`From ${first.name||'your first session'} on ${md(first.L)} to ${md(last.L)}, here's your season in numbers.`;
+  $('heroStats').innerHTML=[[days,days===1?'day you played':'days you played'],[people.size,people.size===1?'person you shared a session with':'people you shared a session with'],streak>1?[streak,'weeks in a row, your best streak']:[wks.length,wks.length===1?'week on court':'weeks on court']].map(([v,l])=>`<div><div class="big">${v}</div><span>${l}</span></div>`).join('');
 
   // months
   const m0=first.L.m,m1=last.L.m,mc=[];for(let m=m0;m<=m1;m++)mc.push([m,ev.filter(e=>e.L.m===m).length]);
   const mx=Math.max(...mc.map(x=>x[1])),top=mc.find(x=>x[1]===mx);
+  $('months').hidden=mc.length<2;
   $('mH').textContent=`${MONTH[top[0]-1]} was your busiest month.`;
   $('mP').textContent=`${plural(mx,'session')} in ${MONTH[top[0]-1]}, against an average of ${(n/mc.length).toFixed(1)} a month from ${MONTH[m0-1]} to ${MONTH[m1-1]}.`;
   $('bars').style.gridTemplateColumns=`repeat(${mc.length},minmax(0,1fr))`;
@@ -364,6 +366,7 @@ function render(){
 
   // streak
   const ws=new Set(wks);
+  $('streak').hidden=span<3||streak<2;
   $('sBig').textContent=streak;
   $('sH').textContent=streak===1?'week was your longest run.':'weeks in a row.';
   $('sP').textContent=(streak>1?`You played every week from the week of ${fromWk(best[0])} through the week of ${fromWk(best[1])}. `:'')+`In all, you were on court in ${wks.length} of the ${span} weeks from your first session to your last.`;
@@ -377,18 +380,21 @@ function render(){
   const evening=ev.filter(e=>e.L.h>=17).length;
   $('wH').textContent=(wkend*2>n?'A weekend player':'A weekday regular')+(evening*4>=n?' with an evening habit.':'.');
   $('trio').innerHTML=[
-    [wkend,'weekend sessions',`${DOWF[topD]} was your day, with ${plural(dmx,'session')}.`],
+    [wkend,wkend===1?'weekend session':'weekend sessions',(dc.filter(c=>c===dmx).length===1?`${DOWF[topD]} was your day, with ${plural(dmx,'session')}.`:`No one day stood out: ${dc.map((c,i)=>c===dmx?DOWF[i]:'').filter(Boolean).join(', ')} tied at ${dmx} each.`)],
     [fm(st[0][0]),'your most common start',`${plural(st[0][1],'session')} started then.`+(st[1]?` Next: ${fm(st[1][0])} (${st[1][1]})`+(st[2]?` and ${fm(st[2][0])} (${st[2][1]})`:'')+'.':'')],
-    [early,'starts before 9 AM',`Your earliest was ${fm(eStart.L.h*60+eStart.L.mi)} on ${md(eStart.L)}${eStart.name?`, at ${esc(eStart.name)}`:''}.`]
+    early?[early,early===1?'start before 9 AM':'starts before 9 AM',`Your earliest was ${fm(eStart.L.h*60+eStart.L.mi)} on ${md(eStart.L)}${eStart.name?`, at ${esc(eStart.name)}`:''}.`]:[fm(eStart.L.h*60+eStart.L.mi),'your earliest start',`On ${md(eStart.L)}${eStart.name?`, at ${esc(eStart.name)}`:''}.`]
   ].map(([b,h,p])=>`<div><div class="big">${esc(b)}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
   $('days').innerHTML=dc.map((c,i)=>`<div class="${i>4?'we':''}"><b>${c}</b><i style="height:${c/Math.max(dmx,1)*70}%"></i>${DOW[i]}</div>`).join('');
 
   // home
-  const lc={};for(const e of ev){const k=e.location||'Unknown';lc[k]=(lc[k]||0)+1}
+  const lc={};for(const e of ev)if(e.location)lc[e.location]=(lc[e.location]||0)+1;
   const locs=Object.entries(lc).sort((a,b)=>b[1]-a[1]);
+  $('home').hidden=!locs.length;
+  if(locs.length){
   $('hH').textContent=locs.length>1?`${locs[0][0]} was home court.`:`Every session at ${locs[0][0]}.`;
   $('hP').textContent=locs.length>1?`${plural(locs[0][1],'session')} there, ${Math.round(locs[0][1]/n*100)}% of your year.`:'';
   $('locs').innerHTML=locs.slice(0,5).map(([l,c])=>`<div><i style="width:${Math.max(c/locs[0][1]*100,18)}%">${esc(l)}</i><b>${c}</b></div>`).join('');
+  }
 
   // levels
   const steps=[[first.L,first.name||'First session','Your first session of the year.']];
@@ -403,8 +409,9 @@ function render(){
   // people
   const ppl=[...people.values()].sort((a,b)=>b.c-a.c||a.name.localeCompare(b.name));
   const once=ppl.filter(p=>p.c===1).length;
+  $('people').hidden=!people.size;
   $('pBig').textContent=people.size;
-  $('pP').textContent=`different players were signed up for sessions with you. You saw ${once} of them only once, and ${people.size-once} came back at least twice.`;
+  $('pP').textContent=people.size===1?`player was signed up for sessions with you.`:`different players were signed up for sessions with you.`+(once&&once<people.size?` You saw ${once} of them only once, and ${people.size-once} came back at least twice.`:once===people.size?` Each of them only once.`:` Every one of them came back at least twice.`);
   $('pTop').innerHTML=ppl[0]?`<b>${esc(nm(ppl[0].name))}</b> was your most frequent partner, in ${plural(ppl[0].c,'session')} since ${md(ppl[0].first)}.`:'';
   const t10=ppl.slice(0,10),tmx=t10[0]?.c||1;
   $('top').innerHTML=t10.map((p,i)=>`<li><span class="n">${i+1}</span><span class="who">${esc(nm(p.name))}<small>first played ${md(p.first)}</small></span><span class="bar"><i style="width:${p.c/tmx*120}px"></i>${p.c}</span></li>`).join('');
@@ -417,7 +424,7 @@ function render(){
   const priv=ev.filter(e=>/PRIVATE|BOOKING/.test(e.kind||''));
   const crew=new Map();for(const e of priv)for(const p of e.players)if(p.role!=='coach'){const r=crew.get(p.id)||{name:p.name,c:0};r.c++;crew.set(p.id,r)}
   const crewL=[...crew.values()].sort((a,b)=>b.c-a.c||a.name.localeCompare(b.name)).slice(0,24);
-  $('coachBox').hidden=!coaches.length;$('crewBox').hidden=!crewL.length;$('coach').hidden=!coaches.length&&!crewL.length;
+  $('coachBox').hidden=!coaches.length;$('crewBox').hidden=!crewL.length;$('coaches').innerHTML=$('crew').innerHTML='';$('coach').hidden=!coaches.length&&!crewL.length;
   $('cH').textContent=coaches.length&&crewL.length?'The coaches and the crew.':coaches.length?'Your coaches.':'Your private court crew.';
   if(coaches.length){const c=coaches[0];$('cP').innerHTML=`<b>${esc(nm(c.name))}</b> coached you most, in ${plural(c.c,'session')}, starting ${md(c.first.L)}.`;
     $('coaches').innerHTML=coaches.map(c=>`<div><span>${esc(nm(c.name))}</span><i style="width:${c.c/coaches[0].c*100}%"></i><b>${c.c}</b></div>`).join('')}
@@ -431,13 +438,13 @@ function render(){
   const dbl=Object.values(byDay).filter(a=>a.length>1).map(a=>a[0].L);
   const durs={};for(const e of ev){const k=Math.round(e.hrs*2)/2;durs[k]=(durs[k]||0)+1}
   const usual=+Object.entries(durs).sort((a,b)=>b[1]-a[1])[0][0];
-  const recs=[[bigN,'other players at your biggest session',`${big.name||'A session'} on ${md(big.L)}${big.location?` at ${big.location}`:''}.`]];
+  const recs=bigN?[[bigN,bigN===1?'other player at your biggest session':'other players at your biggest session',`${big.name||'A session'} on ${md(big.L)}${big.location?` at ${big.location}`:''}.`]]:[];
   if(dbl.length)recs.push([dbl.length,dbl.length===1?'doubleheader day':'doubleheader days',`Two or more sessions in one day: ${dbl.slice(0,8).map(md).join(', ')}${dbl.length>8?' and more':''}.`]);
-  recs.push([`${usual} hr${usual===1?'':'s'}`,'your usual session',`${plural(durs[usual],'session')} ran that long. In all, ${plural(hours,'hour')}, about ${(hours/24).toFixed(1)} days of nonstop pickleball.`]);
+  recs.push([`${usual} hr${usual===1?'':'s'}`,'your usual session',`${plural(durs[usual],'session')} ran that long. In all, ${plural(hours,'hour')}`+(hours>=24?`, about ${(hours/24).toFixed(1)} days of nonstop pickleball.`:' on court.')]);
   $('recs').innerHTML=recs.map(([b,h,p])=>`<div><div class="big">${esc(b)}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
 
   $('eH').innerHTML=`See you in the kitchen <b>in ${year+1}.</b>`;
-  $('eP').textContent=isSample?`A made-up sample season. Scroll down to make your own.`:`Built from your ${venue} booking history: ${plural(n,'session')}, ${md(first.L)} to ${md(last.L)}, ${year}.`;
+  $('eP').textContent=isSample?`A made-up sample season. Scroll down to make your own.`:`Built from your ${venue} booking history: ${plural(n,'session')}, ${dateRange(first.L,last.L)}, ${year}.`;
 }
 
 function load(obj,sample){
