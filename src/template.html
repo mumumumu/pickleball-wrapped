@@ -417,16 +417,22 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 </section>
 
 <style>
-footer{background:var(--ink);padding:28px max(5vw,16px);font-size:14px}
-footer .in{display:grid;gap:10px}
-footer p{margin:0;max-width:90ch;line-height:1.6;color:rgba(255,255,255,.85)}
+footer{position:relative;background:var(--ink);padding:44px max(5vw,16px) 28px;font-size:14px}
+footer::before{content:"";position:absolute;left:max(5vw,16px);right:max(5vw,16px);top:22px;height:3px;background:#fff;border-radius:2px;opacity:.9}
+footer .ball{position:absolute;top:4px;right:calc(max(5vw,16px) + 8%);width:34px;height:34px}
+footer .in{display:grid;gap:12px}
+footer p{margin:0;max-width:80ch;line-height:1.6;color:rgba(255,255,255,.85)}
 footer a{color:var(--ball);font-weight:600}
+footer .sign{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;margin-top:6px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+footer .sign b{font:800 16px Archivo,sans-serif;color:var(--ball)}
 </style>
 <footer>
+ <svg class="ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#dcf23c"/><g fill="#9db514"><ellipse cx="22.4" cy="60.2" rx="0.53" ry="4.20" transform="rotate(109 22.4 60.2)"/><ellipse cx="33.0" cy="54.7" rx="2.74" ry="4.20" transform="rotate(88 33.0 54.7)"/><ellipse cx="10.4" cy="43.4" rx="2.43" ry="4.20" transform="rotate(152 10.4 43.4)"/><ellipse cx="50.2" cy="45.0" rx="2.80" ry="4.20" transform="rotate(36 50.2 45.0)"/><ellipse cx="25.6" cy="37.1" rx="4.04" ry="4.20" transform="rotate(141 25.6 37.1)"/><ellipse cx="60.2" cy="30.8" rx="1.41" ry="4.20" transform="rotate(-2 60.2 30.8)"/><ellipse cx="7.9" cy="22.6" rx="2.13" ry="4.20" transform="rotate(-159 7.9 22.6)"/><ellipse cx="42.4" cy="26.8" rx="3.87" ry="4.20" transform="rotate(-27 42.4 26.8)"/><ellipse cx="23.7" cy="15.4" rx="3.30" ry="4.20" transform="rotate(-117 23.7 15.4)"/><ellipse cx="46.4" cy="11.2" rx="2.26" ry="4.20" transform="rotate(-55 46.4 11.2)"/><ellipse cx="27.7" cy="4.0" rx="1.40" ry="4.20" transform="rotate(-99 27.7 4.0)"/></g></svg>
  <div class="in">
-  <p>Your file never leaves your browser, and this site doesn't collect or store your data. Stats come from your bookings and sign-ups, not check-ins or who was on your court. Pickleball Wrapped uses PodPlay's unofficial API, so it may stop working, and isn't affiliated with PodPlay or any club.</p>
-  <p>Open source under the MIT license: <a href="https://github.com/mumumumu/pickleball-wrapped">github.com/mumumumu/pickleball-wrapped</a></p>
- </div>
+ <p>Your file stays in your browser. Nothing gets uploaded, and nobody sees your stats but you.</p>
+ <p>Stats count who signed up, not who showed up or shared your court. This uses PodPlay's unofficial API, so it may stop working if they change things. Not affiliated with PodPlay or any club.</p>
+ <div class="sign"><b>Made between games in NYC.</b><span>Open source under the MIT license · <a href="https://github.com/mumumumu/pickleball-wrapped">View on GitHub</a></span></div>
+</div>
 </footer>
 
 <script type="application/json" id="sample">/*SAMPLE*/</script>
