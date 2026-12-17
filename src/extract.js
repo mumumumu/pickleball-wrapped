@@ -82,7 +82,9 @@
           players.push({ id: key, name: nameOf(p.firstName, p.lastName, i.invitee?.fullName),
             role: roles[i.type] || "player" });
         }
-        return { id: e.id, name: clean(e.name), kind: e.subtype || e.type, start: e.startTime, end: e.endTime,
+        // PodPlay names a private booking after whoever booked it, so it isn't kept.
+        const kind = e.subtype || e.type;
+        return { id: e.id, name: /PRIVATE|BOOKING/.test(kind) ? "Court booking" : clean(e.name), kind, start: e.startTime, end: e.endTime,
           tz: pod.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
           location: areaName.get(pod.area?.id) || pod.address?.city || pod.displayName || "", players };
       });

@@ -34,7 +34,8 @@ function session(e,club){
   const t=Date.parse(e.start),hrs=Math.max(0,(Date.parse(e.end)-t)/36e5);
   if(Number.isNaN(hrs))throw new RangeError('no start or end time');
   const players=e.players.map(p=>({id:club+'|'+p.id,name:firstAndInitial(p.name),role:p.role}));
-  return {club,name:e.name||'',kind:e.kind||'',location:(e.location||'').replace(/,\s*[A-Z]{2}$/,''),t,hrs,when:local(e.start,e.tz),
+  const kind=e.kind||'',name=/PRIVATE|BOOKING/.test(kind)?'Court booking':e.name||'';
+  return {club,name,kind,location:(e.location||'').replace(/,\s*[A-Z]{2}$/,''),t,hrs,when:local(e.start,e.tz),
     coaches:players.filter(p=>p.role==='coach'),others:players.filter(p=>p.role!=='coach')};
 }
 function readExport(obj){
