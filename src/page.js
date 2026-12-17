@@ -259,7 +259,7 @@ function add(raws){
 function show(err){$('err').hidden=!err;$('errMsg').textContent=err||''}
 async function readFiles(list){
   try{add(await Promise.all([...list].map(async f=>JSON.parse(await f.text()))));show('');scrollTo({top:0,behavior:'smooth'})}
-  catch(e){show(e instanceof BadFile?e.message:"Couldn't read that file. Make sure it's the podplay-history.json the script saved.")}
+  catch(e){show(e instanceof BadFile?e.message:"Couldn't read that file. Make sure it's a podplay-history file the bookmark saved.")}
 }
 
 $('file').addEventListener('change',e=>{if(e.target.files.length)readFiles(e.target.files);e.target.value=''});

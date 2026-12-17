@@ -38,7 +38,7 @@ function session(e,club){
     coaches:players.filter(p=>p.role==='coach'),others:players.filter(p=>p.role!=='coach')};
 }
 function readExport(obj){
-  if(!obj||!Array.isArray(obj.events)||!String(obj.format||'').startsWith('podplay-wrapped'))throw new BadFile("That file doesn't look like a podplay-history.json from the script.");
+  if(!obj||!Array.isArray(obj.events)||!String(obj.format||'').startsWith('podplay-wrapped'))throw new BadFile("That file doesn't look like a podplay-history file from the bookmark.");
   if(!obj.events.length)throw new BadFile('That file has no past sessions in it.');
   let events;
   const venue=String(obj.venue||'PodPlay');

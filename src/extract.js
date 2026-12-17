@@ -1,6 +1,6 @@
 // PodPlay history export for Pickleball Wrapped (https://dink.lmao.dev).
 // Run it on your club's PodPlay site while signed in, as a bookmark or pasted
-// into the browser console. It saves podplay-history.json with your past
+// into the browser console. It saves podplay-history-<club>.json with your past
 // sessions and who signed up for them.
 //
 // It saves other players as first name + last initial (Ana R.), the way
@@ -89,10 +89,13 @@
 
     const out = { format: "podplay-wrapped/1", club: location.hostname, venue: venue.displayName || location.hostname,
       you: nameOf(me.firstName, me.lastName, ""), exported: new Date().toISOString(), events };
+    // Named after the club's site (gotham.podplay.app -> podplay-history-gotham.json),
+    // so files from different clubs don't overwrite each other.
+    const name = `podplay-history-${location.hostname.split(".")[0].replace(/[^a-z0-9-]/gi, "")}.json`;
     const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "podplay-history.json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove();
-    say(`Saved podplay-history.json with ${events.length} sessions. Go back to dink.lmao.dev and drop it in.`);
+    say(`Saved ${name} with ${events.length} sessions. Go back to dink.lmao.dev and drop it in.`);
     return out;
   } catch (err) {
     say("Pickleball Wrapped: " + (err && err.message || err));

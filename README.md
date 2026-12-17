@@ -8,7 +8,7 @@ A Wrapped-style year-in-review for pickleball players at clubs that book through
 1. On a computer, drag the **Pickleball Wrapped** button from the site to your
    bookmarks bar.
 2. Sign in on your club's PodPlay site and click the bookmark. It saves
-   `podplay-history.json` with your past sessions and who signed up for them.
+   `podplay-history-<club>.json` with your past sessions and who signed up for them.
    (Or paste [`src/extract.js`](src/extract.js) into the browser console. The
    bookmark runs the same code.)
 3. Drop that file on the page. Played at more than one PodPlay club? Run the

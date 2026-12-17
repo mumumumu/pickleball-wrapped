@@ -19,7 +19,7 @@ Static single-page site. No framework, no npm.
 - `src/extract.js`: the console script users run on their club's
   `*.podplay.app` site. It reads the Firebase ID token from IndexedDB
   (`firebaseLocalStorageDb` / `firebaseLocalStorage`), calls `/apis/v2/events`
-  with `Authorization: Bearer`, and downloads `podplay-history.json` in format
+  with `Authorization: Bearer`, and downloads `podplay-history-<club>.json` (named after the subdomain) in format
   `podplay-wrapped/1`.
 - `src/sample.json`: a made-up sample season, with no real people. Keep it that way.
 - The bookmarklet is `extract.js` with whole-line comments and indentation
