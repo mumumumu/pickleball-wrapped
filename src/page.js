@@ -19,6 +19,7 @@ const headline=(s,{i,my})=>[
   [s.people.length,`${word(s.people.length,'person','people')} ${i} shared a session with`],
   s.streak>1?[s.streak,`weeks in a row, ${my} best streak`]:[s.weeks.length,`${word(s.weeks.length,'week')} on court`]
 ];
+const byline=s=>`${s.venue} · ${s.you}'s ${s.year}`;
 const biggestLabel=(n,{my})=>`${word(n,'other player')} at ${my} biggest session`;
 
 const SECTIONS=[
@@ -28,7 +29,7 @@ const SECTIONS=[
  }},
  {id:'hero',paint(s){
    const {n,first,last}=s;
-   $('kick').textContent=`${s.venue} · ${s.you}'s ${s.year}`;
+   $('kick').textContent=byline(s);
    $('h1').innerHTML=`${plural(n,'session')}. <b>${plural(s.hours,'hour')} on court.</b>`;
    $('heroLede').textContent=n===1?`One session, ${first.name?first.name+' ':''}on ${md(first.when)}. Here's how it went.`
      :`From ${first.name||'your first session'} on ${md(first.when)} to ${md(last.when)}, here's your season in numbers.`;
@@ -133,7 +134,7 @@ function drawBall(c,x,y,r){
 function right(c,text,y){c.textAlign='right';c.fillText(text,W-M,y);c.textAlign='left'}
 function frame(c,s,{bg,fg,soft}){
   c.fillStyle=bg;c.fillRect(0,0,W,H);
-  c.fillStyle=soft;c.font=IF(600,34);c.fillText(`${s.venue} · ${s.you}'s ${s.year}`,M,130);
+  c.fillStyle=soft;c.font=IF(600,34);c.fillText(byline(s),M,130);
   c.font=AF(800,34);c.fillStyle=fg;c.fillText('Pickleball Wrapped',M,H-90);
   c.font=IF(600,30);c.fillStyle=soft;right(c,'dink.lmao.dev',H-90);
 }

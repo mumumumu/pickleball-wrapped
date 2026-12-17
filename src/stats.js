@@ -1,6 +1,6 @@
 const fmtCache={};
 const local=(iso,tz)=>{
-  const f=fmtCache[tz]||(fmtCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23',weekday:'short'}));
+  const f=fmtCache[tz]||(fmtCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}));
   const p={};for(const x of f.formatToParts(new Date(iso)))p[x.type]=x.value;
   const y=+p.year,m=+p.month,d=+p.day,h=+p.hour%24,day=Date.UTC(y,m-1,d)/864e5;
   return {y,m,d,h,minuteOfDay:h*60+ +p.minute,daysAfterMonday:(day+3)%7,weekNumber:Math.floor((day+3)/7),key:`${y}-${m}-${d}`};
