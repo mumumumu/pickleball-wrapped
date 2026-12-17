@@ -1,0 +1,4 @@
+public/
+podplay-history*.json
+*.xlsx
+.DS_Store
