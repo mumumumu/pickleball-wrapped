@@ -141,7 +141,7 @@ const SECTIONS=[
    ]);
  }},
  {id:'end',paint(s){
-   $('eH').innerHTML=`See you in the kitchen <b>in ${s.year+1}.</b>`;
+   $('eH').innerHTML=`See you at the kitchen line <b>in ${s.year+1}.</b>`;
    $('eP').textContent=s.sample?'A made-up sample season. Scroll down to make your own.'
      :`Built from your ${s.venue} booking ${word(s.clubs.length,'history','histories')}: ${plural(s.n,'session')}, ${dateRange(s.first.when,s.last.when)}, ${s.year}.`;
  }}

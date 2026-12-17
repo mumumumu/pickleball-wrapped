@@ -52,24 +52,25 @@ function roundNumber(ev,kind,step){
 // The first session where a running total reaches a value.
 function reach(ev,step,value){let total=0;for(const e of ev){total+=step(e);if(total>=value)return e}return null}
 const ord=n=>n+(n%100>10&&n%100<14?'th':{1:'st',2:'nd',3:'rd'}[n%10]||'th');
-// Every milestone of the year as {e, label, rank}; the page shows the highest ranked, in date order.
+// Every milestone of the year as {e, label, rank}; the page shows the five highest ranked, in date order.
+// Ranks are distinct within a tier so ties go to the more meaningful milestone, not the earlier one.
 function milestonesOf(ev){
   const out=[],add=(e,label,rank)=>e&&out.push({e,label,rank});
   const firstOf=re=>ev.find(e=>re.test(e.kind));
   add(firstOf(/ADULT_CLASS/),'First clinic',2);
-  add(firstOf(/LEAGUE_NIGHT/),'First league night',3);
+  add(firstOf(/LEAGUE_NIGHT/),'First league night',3.3);
   add(firstOf(/PRIVATE|BOOKING/),'First court booking',2);
   const perDay=new Map();add(ev.find(e=>{const k=e.when.key;perDay.set(k,(perDay.get(k)||0)+1);return perDay.get(k)===2}),'First doubleheader',2);
-  add(reach(ev,e=>e.hrs,24),"24 hours on court (a full day's worth)",4);
-  add(reach(ev,e=>e.hrs,168),"168 hours on court (a full week's worth)",5);
+  add(reach(ev,e=>e.hrs,24),"First 24 hours on court (a full day's worth)",4);
+  add(reach(ev,e=>e.hrs,168),"First 168 hours on court (a full week's worth)",5);
   const sess=roundNumber(ev,'sessions',()=>1);sess&&add(sess.e,`${ord(sess.n)} session`,4);
-  const hrs=roundNumber(ev,'hours',e=>e.hrs);hrs&&hrs.n!==24&&add(hrs.e,`${ord(hrs.n)} hour on court`,3);
+  const hrs=roundNumber(ev,'hours',e=>e.hrs);hrs&&hrs.n!==24&&add(hrs.e,`${ord(hrs.n)} hour on court`,3.2);
   const met=new Set(),firstMet=[];
   for(const e of ev)for(const p of e.others)if(!met.has(p.id)){met.add(p.id);firstMet.push([p.name,e])}
-  const faces=MILESTONES.faces.filter(x=>x<=firstMet.length).pop();faces&&add(firstMet[faces-1][1],`${ord(faces)} new face (${firstMet[faces-1][0].replace(/ /g,'\u00a0')})`,3);
+  const faces=MILESTONES.faces.filter(x=>x<=firstMet.length).pop();faces&&add(firstMet[faces-1][1],`${ord(faces)} new face (${firstMet[faces-1][0].replace(/ /g,'\u00a0')})`,3.1);
   const together=new Map();
   for(const e of ev){for(const p of e.others){const k=(together.get(p.id)||0)+1;together.set(p.id,k);if(k===10&&!out.some(m=>m.tenth)){out.push({e,label:`10th session with ${p.name.replace(/ /g,'\u00a0')}`,rank:4,tenth:true})}}}
-  const clubs=new Set();for(const e of ev){if(!clubs.has(e.club)&&clubs.size)add(e,`First session at ${e.club}`,3);clubs.add(e.club)}
+  const clubs=new Set();for(const e of ev){if(!clubs.has(e.club)&&clubs.size)add(e,`First session at ${e.club}`,2.5);clubs.add(e.club)}
   return out;
 }
 function persona(n,{types,wkend,mornings:early,evening}){
