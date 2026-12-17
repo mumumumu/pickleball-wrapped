@@ -258,12 +258,6 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 </section>
 
 <style>
-#end{background:var(--court);text-align:center}
-#end h2{font-size:clamp(40px,8vw,80px)}
-#end h2 b{color:var(--ball);display:block}
-#end p{margin-inline:auto}
-</style>
-<style>
 #share{background:var(--deep)}
 #share .opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:20px}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,20px);margin-top:26px}
@@ -284,6 +278,12 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
  </div>
 </section>
 
+<style>
+#end{background:var(--court);text-align:center}
+#end h2{font-size:clamp(40px,8vw,80px)}
+#end h2 b{color:var(--ball);display:block}
+#end p{margin-inline:auto}
+</style>
 <section id="end" class="band">
  <div class="in"><h2 id="eH"></h2><p class="lede" id="eP"></p></div>
 </section>
@@ -314,10 +314,10 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
    <li>Come back here and drop that file below, or use Load your file at the top.</li>
   </ol>
   <label id="drop" for="file">Drop podplay-history.json here, or click to choose it</label>
-  <p>The bookmark only reads your own booking history, using the login you already have open, and saves it to your computer. Your file never leaves your browser here. Other players are saved as first name and last initial, the way PodPlay's own app shows them.</p>
+  <p>The bookmark only reads your own booking history, using the login you already have open, and saves it to your computer. Your file never leaves your browser here. The bookmark saves other players as first name and last initial, the way PodPlay's own app shows them.</p>
   <details>
    <summary>Rather paste it into the console?</summary>
-   <p>The bookmark runs the script below. You can run it yourself instead: on your club's PodPlay site, open the browser console (<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd> on a Mac, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> on Windows, or <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>K</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> in Firefox), paste it and press <kbd>Enter</kbd>. If the browser warns you about pasting, type <kbd>allow pasting</kbd> and paste again.</p>
+   <p>The bookmark runs the script below. To run it yourself, open the browser console on your club's PodPlay site (<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd> on a Mac, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> on Windows, or <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>K</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> in Firefox), paste it and press <kbd>Enter</kbd>. If the browser warns you about pasting, type <kbd>allow pasting</kbd> and paste again.</p>
    <div class="codehead"><h3>The script</h3><button id="copy">Copy script</button></div>
    <pre id="code">/*SCRIPT*/</pre>
   </details>
@@ -341,305 +341,7 @@ footer a{color:var(--ball);font-weight:600}
 <script type="application/json" id="embedded">/*EMBEDDED*/</script>
 <script>
 {
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const DOWF=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const fmtCache={};
-const local=(iso,tz)=>{
-  const f=fmtCache[tz]||(fmtCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23',weekday:'short'}));
-  const p={};for(const x of f.formatToParts(new Date(iso)))p[x.type]=x.value;
-  const y=+p.year,m=+p.month,d=+p.day,dn=Date.UTC(y,m-1,d)/864e5;
-  return {y,m,d,h:+p.hour%24,mi:+p.minute,dn,dow:(dn+3)%7,wk:Math.floor((dn+3)/7),key:`${y}-${m}-${d}`};
-};
-const md=l=>`${MON[l.m-1]} ${l.d}`;
-const fromWk=w=>{const dn=w*7-3,dt=new Date(dn*864e5);return `${MON[dt.getUTCMonth()]} ${dt.getUTCDate()}`};
-const clock=(h,mi=0)=>`${h%12||12}${mi?':'+String(mi).padStart(2,'0'):''} ${h<12?'AM':'PM'}`;
-const shorten=n=>{const w=String(n).trim().split(/\s+/);if(w.length<2||/^[A-Z]\.$/.test(w[w.length-1]))return w.join(' ');return `${w[0]} ${w[1][0].toUpperCase()}.`};
-const plural=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
-const dateRange=(a,b)=>a.key===b.key?`on ${md(a)}`:`${md(a)} to ${md(b)}`;
-
-let data=null,isSample=true,year=null,stats=null;
-const nm=shorten;
-
-const LEVELS=[
- [/intro|clinic|101/i,'First class'],
- [/(?<!advanced\s)beginner/i,'Beginner'],
- [/advanced\s+beginner/i,'Advanced Beginner'],
- [/low(er)?[\s-]+intermediate/i,'Low Intermediate'],
- [/(?<!(low|lower|high|upper)[\s-]+)intermediate/i,'Intermediate'],
- [/(high|upper)[\s-]+intermediate/i,'High Intermediate'],
- [/advanced(?!\s+beginner)/i,'Advanced'],
- [/\b([2-5]\.[05])\b/,null],
- [/league|ladder/i,'League']
-];
-
-// Open on the newest year, unless it's early in a year that has barely started:
-// in January or February, a year with fewer than 10 sessions gives way to the one before.
-function defaultYear(years,all){
-  const now=new Date(),newest=years[0];
-  if(years.length>1&&newest===now.getFullYear()&&now.getMonth()<2&&all.filter(e=>e.L.y===newest).length<10)return years[1];
-  return newest;
-}
-
-function render(){
-  const all=data.events.map(e=>({...e,L:local(e.start,e.tz),hrs:Math.max(0,(Date.parse(e.end)-Date.parse(e.start))/36e5)}));
-  const years=[...new Set(all.map(e=>e.L.y))].sort((a,b)=>b-a);
-  if(!years.includes(year))year=defaultYear(years,all);
-  $('year').hidden=years.length<2;
-  $('year').innerHTML=years.map(y=>`<option${y===year?' selected':''}>${y}</option>`).join('');
-  const ev=all.filter(e=>e.L.y===year).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
-  const youFirst=String(data.you||'You').split(/\s+/)[0];
-  const venue=data.venue||'PodPlay';
-  $('who').innerHTML=isSample?`Sample season<small>Made-up players and sessions. Load your file to see yours.</small>`:`${esc(youFirst)}'s ${year} at ${esc(venue)}<small>${plural(all.length,'session')} in your file</small>`;
-  if(!ev.length){$('h1').textContent='No sessions this year.';return}
-
-  const n=ev.length,hours=Math.round(ev.reduce((a,e)=>a+e.hrs,0)),days=new Set(ev.map(e=>e.L.key)).size;
-  const first=ev[0],last=ev[n-1];
-  const people=new Map();
-  for(const e of ev)for(const p of e.players)if(p.role!=='coach'){const r=people.get(p.id)||{name:p.name,c:0,first:e.L,series:0};r.c++;if(p.role==='series')r.series++;people.set(p.id,r)}
-  // weeks and streak
-  const wks=[...new Set(ev.map(e=>e.L.wk))].sort((a,b)=>a-b);
-  let best=[wks[0],wks[0]],cs=wks[0];
-  for(let i=1;i<wks.length;i++){if(wks[i]!==wks[i-1]+1)cs=wks[i];if(wks[i]-cs>best[1]-best[0])best=[cs,wks[i]]}
-  const streak=best[1]-best[0]+1,span=wks[wks.length-1]-wks[0]+1;
-
-  $('kick').textContent=`${venue} · ${youFirst}'s ${year}`;
-  $('h1').innerHTML=`${plural(n,'session')}. <b>${plural(hours,'hour')} on court.</b>`;
-  $('heroLede').textContent=n===1?`One session, ${first.name?first.name+' ':''}on ${md(first.L)}. Here's how it went.`:`From ${first.name||'your first session'} on ${md(first.L)} to ${md(last.L)}, here's your season in numbers.`;
-  $('heroStats').innerHTML=[[days,days===1?'day you played':'days you played'],[people.size,people.size===1?'person you shared a session with':'people you shared a session with'],streak>1?[streak,'weeks in a row, your best streak']:[wks.length,wks.length===1?'week on court':'weeks on court']].map(([v,l])=>`<div><div class="big">${v}</div><span>${l}</span></div>`).join('');
-
-  // months
-  const m0=first.L.m,m1=last.L.m,mc=[];for(let m=m0;m<=m1;m++)mc.push([m,ev.filter(e=>e.L.m===m).length]);
-  const mx=Math.max(...mc.map(x=>x[1])),top=mc.find(x=>x[1]===mx);
-  $('months').hidden=mc.length<2;
-  $('mH').textContent=`${MONTH[top[0]-1]} was your busiest month.`;
-  $('mP').textContent=`${plural(mx,'session')} in ${MONTH[top[0]-1]}, against an average of ${(n/mc.length).toFixed(1)} a month from ${MONTH[m0-1]} to ${MONTH[m1-1]}.`;
-  $('bars').style.gridTemplateColumns=`repeat(${mc.length},minmax(0,1fr))`;
-  $('bars').innerHTML=mc.map(([m,c])=>`<div class="${c===mx?'hot':''}"><b>${c}</b><i style="height:${c/mx*80}%"></i><span>${MON[m-1]}</span></div>`).join('');
-
-  // streak
-  const ws=new Set(wks);
-  $('streak').hidden=span<3||streak<2;
-  $('sBig').textContent=streak;
-  $('sH').textContent=streak===1?'week was your longest run.':'weeks in a row.';
-  $('sP').textContent=(streak>1?`You played every week from the week of ${fromWk(best[0])} through the week of ${fromWk(best[1])}. `:'')+`In all, you were on court in ${wks.length} of the ${span} weeks from your first session to your last.`;
-  $('weeks').innerHTML=Array.from({length:span},(_,i)=>{const w=wks[0]+i;return `<i class="${ws.has(w)?(w>=best[0]&&w<=best[1]&&streak>1?'st':'on'):''}" title="Week of ${fromWk(w)}"></i>`}).join('');
-
-  // when
-  const dc=DOW.map((_,i)=>ev.filter(e=>e.L.dow===i).length),wkend=dc[5]+dc[6],dmx=Math.max(...dc),topD=dc.indexOf(dmx);
-  const starts=new Map();for(const e of ev){const k=e.L.h*60+e.L.mi;starts.set(k,(starts.get(k)||0)+1)}
-  const st=[...starts].sort((a,b)=>b[1]-a[1]);const fm=k=>clock(Math.floor(k/60),k%60);
-  const early=ev.filter(e=>e.L.h<9).length,eStart=[...ev].sort((a,b)=>(a.L.h*60+a.L.mi)-(b.L.h*60+b.L.mi))[0];
-  const evening=ev.filter(e=>e.L.h>=17).length;
-  $('wH').textContent=(wkend*2>n?'A weekend player':'A weekday regular')+(evening*4>=n?' with an evening habit.':'.');
-  $('trio').innerHTML=[
-    [wkend,wkend===1?'weekend session':'weekend sessions',(dc.filter(c=>c===dmx).length===1?`${DOWF[topD]} was your day, with ${plural(dmx,'session')}.`:`No one day stood out: ${dc.map((c,i)=>c===dmx?DOWF[i]:'').filter(Boolean).join(', ')} tied at ${dmx} each.`)],
-    [fm(st[0][0]),'your most common start',`${plural(st[0][1],'session')} started then.`+(st[1]?` Next: ${fm(st[1][0])} (${st[1][1]})`+(st[2]?` and ${fm(st[2][0])} (${st[2][1]})`:'')+'.':'')],
-    early?[early,early===1?'start before 9 AM':'starts before 9 AM',`Your earliest was ${fm(eStart.L.h*60+eStart.L.mi)} on ${md(eStart.L)}${eStart.name?`, at ${esc(eStart.name)}`:''}.`]:[fm(eStart.L.h*60+eStart.L.mi),'your earliest start',`On ${md(eStart.L)}${eStart.name?`, at ${esc(eStart.name)}`:''}.`]
-  ].map(([b,h,p])=>`<div><div class="big">${esc(b)}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
-  $('days').innerHTML=dc.map((c,i)=>`<div class="${i>4?'we':''}"><b>${c}</b><i style="height:${c/Math.max(dmx,1)*70}%"></i>${DOW[i]}</div>`).join('');
-
-  // home
-  const lc={};for(const e of ev)if(e.location)lc[e.location]=(lc[e.location]||0)+1;
-  const locs=Object.entries(lc).sort((a,b)=>b[1]-a[1]);
-  $('home').hidden=!locs.length;
-  if(locs.length){
-  $('hH').textContent=locs.length>1?`${locs[0][0]} was home court.`:`Every session at ${locs[0][0]}.`;
-  $('hP').textContent=locs.length>1?`${plural(locs[0][1],'session')} there, ${Math.round(locs[0][1]/n*100)}% of your year.`:'';
-  $('locs').innerHTML=locs.slice(0,5).map(([l,c])=>`<div><i style="width:${Math.max(c/locs[0][1]*100,18)}%">${esc(l)}</i><b>${c}</b></div>`).join('');
-  }
-
-  // levels
-  const steps=[[first.L,first.name||'First session','Your first session of the year.']];
-  const seen=new Set();
-  for(const e of ev){const nmE=e.name||'';for(const [re,label] of LEVELS){const m=nmE.match(re);if(!m)continue;const lab=label||m[1]+' level';if(seen.has(lab))continue;seen.add(lab);
-    if(e===first)continue;const cnt=ev.filter(x=>{const mm=(x.name||'').match(re);return mm&&(label||mm[1]+' level')===lab}).length;
-    steps.push([e.L,lab,`${esc(e.name)}. ${plural(cnt,'session')} like it this year.`])}}
-  const shown=steps.length>6?[steps[0],...steps.slice(-5)]:steps;
-  $('level').hidden=shown.length<2;
-  $('steps').innerHTML=shown.map(([l,h,p])=>`<li><time>${md(l)}</time><h3>${esc(h)}</h3><p>${p}</p></li>`).join('');
-
-  // people
-  const ppl=[...people.values()].sort((a,b)=>b.c-a.c||a.name.localeCompare(b.name));
-  const once=ppl.filter(p=>p.c===1).length;
-  $('people').hidden=!people.size;
-  $('pBig').textContent=people.size;
-  $('pP').textContent=people.size===1?`player was signed up for sessions with you.`:`different players were signed up for sessions with you.`+(once&&once<people.size?` You saw ${once} of them only once, and ${people.size-once} came back at least twice.`:once===people.size?` Each of them only once.`:` Every one of them came back at least twice.`);
-  $('pTop').innerHTML=ppl[0]?`<b>${esc(nm(ppl[0].name))}</b> was your most frequent partner, in ${plural(ppl[0].c,'session')} since ${md(ppl[0].first)}.`:'';
-  const t10=ppl.slice(0,10),tmx=t10[0]?.c||1;
-  $('top').innerHTML=t10.map((p,i)=>`<li><span class="n">${i+1}</span><span class="who">${esc(nm(p.name))}<small>first played ${md(p.first)}</small></span><span class="bar"><i style="width:${p.c/tmx*120}px"></i>${p.c}</span></li>`).join('');
-  const hasSeries=ppl.some(p=>p.series);
-  $('pNote').textContent=`"Sessions together" means you were both signed up for the same session, not necessarily on the same court.`+(hasSeries?' League and series members show up for every week of the series they joined.':'');
-
-  // coaches and crew
-  const cc=new Map();for(const e of ev)for(const p of e.players)if(p.role==='coach'){const r=cc.get(p.id)||{name:p.name,c:0,first:e};r.c++;cc.set(p.id,r)}
-  const coaches=[...cc.values()].sort((a,b)=>b.c-a.c).slice(0,8);
-  const priv=ev.filter(e=>/PRIVATE|BOOKING/.test(e.kind||''));
-  const crew=new Map();for(const e of priv)for(const p of e.players)if(p.role!=='coach'){const r=crew.get(p.id)||{name:p.name,c:0};r.c++;crew.set(p.id,r)}
-  const crewL=[...crew.values()].sort((a,b)=>b.c-a.c||a.name.localeCompare(b.name)).slice(0,24);
-  $('coachBox').hidden=!coaches.length;$('crewBox').hidden=!crewL.length;$('coaches').innerHTML=$('crew').innerHTML='';$('coach').hidden=!coaches.length&&!crewL.length;
-  $('cH').textContent=coaches.length&&crewL.length?'The coaches and the crew.':coaches.length?'Your coaches.':'Your private court crew.';
-  if(coaches.length){const c=coaches[0];$('cP').innerHTML=`<b>${esc(nm(c.name))}</b> coached you most, in ${plural(c.c,'session')}, starting ${md(c.first.L)}.`;
-    $('coaches').innerHTML=coaches.map(c=>`<div><span>${esc(nm(c.name))}</span><i style="width:${c.c/coaches[0].c*100}%"></i><b>${c.c}</b></div>`).join('')}
-  if(crewL.length){$('crP').textContent=`${plural(priv.length,'private booking')} this year. These players joined you there:`;
-    $('crew').innerHTML=crewL.map(p=>`<span>${esc(nm(p.name))}<b>${p.c}</b></span>`).join('')}
-
-  // records
-  const big=[...ev].sort((a,b)=>b.players.filter(p=>p.role!=='coach').length-a.players.filter(p=>p.role!=='coach').length)[0];
-  const bigN=big.players.filter(p=>p.role!=='coach').length;
-  const byDay={};for(const e of ev)byDay[e.L.key]=(byDay[e.L.key]||[]).concat(e);
-  const dbl=Object.values(byDay).filter(a=>a.length>1).map(a=>a[0].L);
-  const durs={};for(const e of ev){const k=Math.round(e.hrs*2)/2;durs[k]=(durs[k]||0)+1}
-  const usual=+Object.entries(durs).sort((a,b)=>b[1]-a[1])[0][0];
-  const recs=bigN?[[bigN,bigN===1?'other player at your biggest session':'other players at your biggest session',`${big.name||'A session'} on ${md(big.L)}${big.location?` at ${big.location}`:''}.`]]:[];
-  if(dbl.length)recs.push([dbl.length,dbl.length===1?'doubleheader day':'doubleheader days',`Two or more sessions in one day: ${dbl.slice(0,8).map(md).join(', ')}${dbl.length>8?' and more':''}.`]);
-  recs.push([`${usual} hr${usual===1?'':'s'}`,'your usual session',`${plural(durs[usual],'session')} ran that long. In all, ${plural(hours,'hour')}`+(hours>=24?`, about ${(hours/24).toFixed(1)} days of nonstop pickleball.`:' on court.')]);
-  $('recs').innerHTML=recs.map(([b,h,p])=>`<div><div class="big">${esc(b)}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
-
-  stats={venue,you:youFirst,year,n,hours,days,people:people.size,streak,weeks:wks.length,
-    months:mc.map(([m,c])=>[MON[m-1],c]),topMonth:MONTH[top[0]-1],topMonthN:mx,
-    wkend,topDay:dc.filter(c=>c===dmx).length===1?DOWF[topD]:'',start:fm(st[0][0]),
-    home:locs[0]?locs[0][0]:'',homeN:locs[0]?locs[0][1]:0,
-    top:ppl.slice(0,5).map(p=>[p.name,p.c]),coach:coaches[0]?[coaches[0].name,coaches[0].c]:null,
-    bigN,dbl:dbl.length};
-  document.title=isSample?'Pickleball Wrapped':`${youFirst}'s ${year} · Pickleball Wrapped`;
-  drawCards();
-  $('eH').innerHTML=`See you in the kitchen <b>in ${year+1}.</b>`;
-  $('eP').textContent=isSample?`A made-up sample season. Scroll down to make your own.`:`Built from your ${venue} booking history: ${plural(n,'session')}, ${dateRange(first.L,last.L)}, ${year}.`;
-}
-
-function load(obj,sample){
-  if(!obj||!Array.isArray(obj.events)||!String(obj.format||'').startsWith('podplay-wrapped'))throw new Error("That file doesn't look like a podplay-history.json from the script.");
-  if(!obj.events.length)throw new Error('That file has no past sessions in it.');
-  data=obj;isSample=sample;year=null;
-  render();
-}
-function show(err){$('err').hidden=!err;$('errMsg').textContent=err||''}
-async function readFile(f){
-  try{const obj=JSON.parse(await f.text());load(obj,false);show('');try{localStorage.setItem('ppw-data',JSON.stringify(obj))}catch(e){}scrollTo({top:0,behavior:'smooth'})}
-  catch(e){show(e.message.startsWith('That')?e.message:"Couldn't read that file. Make sure it's the podplay-history.json the script saved.")}
-}
-
-$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''});
-const drop=$('drop');
-['dragenter','dragover'].forEach(t=>addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
-['dragleave','drop'].forEach(t=>addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===drop)drop.classList.remove('over')}));
-addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)readFile(f)});
-$('year').addEventListener('change',e=>{year=+e.target.value;render()});
-$('howBtn').addEventListener('click',()=>$('how').scrollIntoView({behavior:'smooth'}));
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected: press Ctrl+C or Cmd+C'}setTimeout(()=>$('copy').textContent='Copy script',2500)});
-
-// ---------- Story cards (1080x1920 PNGs) ----------
-const W=1080,H=1920,K={court:'#1747a6',deep:'#0d2a66',ball:'#dcf23c',coral:'#ff5b3a',paper:'#f7f8f2',ink:'#0b1630'};
-const AF=(w,z)=>`${w} ${z}px Archivo, Inter, sans-serif`,IF=(w,z)=>`${w} ${z}px Inter, sans-serif`;
-function wrapText(c,text,x,y,maxW,lh){
-  const words=String(text).split(' ');let line='';
-  for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=w}else line=t}
-  if(line){c.fillText(line,x,y);y+=lh}return y;
-}
-function fitFont(c,text,w,maxZ,maxW){let z=maxZ;do{c.font=AF(w,z);z-=4}while(c.measureText(text).width>maxW&&z>40);return z+4}
-function drawBall(c,x,y,r){
-  c.save();c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x+r*.15,y+r*1.08,r*.9,r*.22,0,0,7);c.fill();
-  const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#f2ff8a');g.addColorStop(1,'#b9d40f');
-  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#93a80a';
-  for(const [dx,dy] of [[-.4,-.35],[.1,-.55],[.5,-.1],[0,0],[-.45,.3],[.15,.55],[.55,.4],[-.1,-.15]]){c.beginPath();c.arc(x+dx*r,y+dy*r,r*.11,0,7);c.fill()}
-  c.restore();
-}
-function frame(c,bg,fg,soft){
-  c.fillStyle=bg;c.fillRect(0,0,W,H);
-  c.fillStyle=soft;c.font=IF(600,34);c.textBaseline='alphabetic';
-  c.fillText(`${stats.venue} · ${stats.you}'s ${stats.year}`,80,130);
-  c.font=AF(800,34);c.fillStyle=fg;c.fillText('Pickleball Wrapped',80,H-90);
-  c.font=IF(600,30);c.fillStyle=soft;const u='dink.lmao.dev';c.fillText(u,W-80-c.measureText(u).width,H-90);
-}
-function row(c,big,label,y,bigColor,fg){
-  c.font=AF(900,96);c.fillStyle=bigColor;c.fillText(big,80,y);
-  c.font=IF(600,38);c.fillStyle=fg;c.fillText(label,80,y+56);
-}
-const CARDS=[
- {key:'season',draw(c){
-   frame(c,K.court,'#fff','rgba(255,255,255,.75)');
-   drawBall(c,860,420,170);
-   c.fillStyle=K.ball;c.font=AF(900,fitFont(c,String(stats.n),900,400,700));c.fillText(stats.n,72,700);
-   c.fillStyle='#fff';c.font=AF(900,110);c.fillText(stats.n===1?'session.':'sessions.',80,840);
-   c.font=AF(800,64);c.fillStyle=K.ball;c.fillText(`${stats.hours} ${stats.hours===1?'hour':'hours'} on court`,80,950);
-   const rows=[[stats.days,stats.days===1?'day I played':'days I played'],[stats.people,stats.people===1?'person I shared a session with':'people I shared a session with'],
-     stats.streak>1?[stats.streak,'weeks in a row, my best streak']:[stats.weeks,stats.weeks===1?'week on court':'weeks on court']];
-   rows.forEach(([b,l],i)=>{const y=1180+i*190;c.fillStyle='rgba(255,255,255,.3)';c.fillRect(80,y-120,W-160,3);row(c,String(b),l,y,'#fff','rgba(255,255,255,.85)')});
- }},
- {key:'months',show:()=>stats.months.length>1,draw(c){
-   frame(c,K.ball,K.ink,'rgba(11,22,48,.7)');
-   c.fillStyle=K.ink;c.font=AF(900,104);const y=wrapText(c,`${stats.topMonth} was my busiest month.`,80,300,W-160,110);
-   c.font=IF(600,44);c.fillStyle='rgba(11,22,48,.8)';c.fillText(`${stats.topMonthN} ${stats.topMonthN===1?'session':'sessions'}, and ${stats.n} in all.`,80,y+20);
-   const ms=stats.months,top=Math.max(...ms.map(m=>m[1])),x0=80,x1=W-80,base=1640,hMax=820,gap=ms.length>8?14:22,bw=(x1-x0-gap*(ms.length-1))/ms.length;
-   ms.forEach(([m,v],i)=>{const x=x0+i*(bw+gap),h=Math.max(6,v/top*hMax);
-     c.fillStyle=v===top?K.coral:K.court;c.beginPath();c.roundRect(x,base-h,bw,h,[14,14,0,0]);c.fill();
-     c.fillStyle=K.ink;c.font=AF(800,Math.min(46,bw*.6));const t=String(v),tw=c.measureText(t).width;c.fillText(t,x+(bw-tw)/2,base-h-18);
-     c.font=IF(600,Math.min(34,bw*.42));const mw=c.measureText(m).width;c.fillText(m,x+(bw-mw)/2,base+50)});
- }},
- {key:'people',show:()=>stats.people>0,draw(c){
-   frame(c,K.paper,K.ink,'rgba(11,22,48,.65)');
-   c.fillStyle=K.ink;c.font=AF(900,110);c.fillText('My people.',80,300);
-   c.fillStyle=K.coral;c.font=AF(900,300);c.fillText(stats.people,72,620);
-   c.fillStyle=K.ink;c.font=IF(600,44);wrapText(c,stats.people===1?'player shared a session with me this year.':'players shared a session with me this year.',80,700,W-160,58);
-   const top=stats.top,mx=top[0]?top[0][1]:1;
-   top.forEach(([nmx,v],i)=>{const y=930+i*150;
-     c.fillStyle=K.court;c.font=AF(900,56);c.fillText(i+1,80,y);
-     c.fillStyle=K.ink;c.font=AF(800,54);c.fillText(shorten(nmx),170,y);
-     const bw=(W-160-90-170)*v/mx;c.fillStyle=i?K.ball:K.coral;c.beginPath();c.roundRect(170,y+26,Math.max(bw,12),26,13);c.fill();
-     c.fillStyle=K.ink;c.font=AF(900,54);const t=String(v);c.fillText(t,W-80-c.measureText(t).width,y);
-     c.fillStyle='rgba(11,22,48,.12)';c.fillRect(80,y+80,W-160,2)});
-   c.fillStyle='rgba(11,22,48,.65)';c.font=IF(600,32);c.fillText('sessions together',W-80-c.measureText('sessions together').width,880);
- }},
- {key:'habits',draw(c){
-   frame(c,K.deep,'#fff','rgba(255,255,255,.7)');
-   c.fillStyle='#fff';c.font=AF(900,110);c.fillText('How I played.',80,300);
-   const rows=[[String(stats.wkend),stats.wkend===1?'weekend session':'weekend sessions']];
-   if(stats.topDay)rows.push([stats.topDay,'my day on court']);
-   rows.push([stats.start,'my usual start time']);
-   if(stats.home)rows.push([stats.home,'home court']);
-   if(stats.coach)rows.push([shorten(stats.coach[0]),`coached me ${stats.coach[1]} ${stats.coach[1]===1?'time':'times'}`]);
-   if(stats.bigN)rows.push([String(stats.bigN),stats.bigN===1?'other player at my biggest session':'other players at my biggest session']);
-   rows.slice(0,6).forEach(([b,l],i)=>{const y=520+i*215;c.font=AF(900,fitFont(c,b,900,96,W-160));c.fillStyle=K.ball;c.fillText(b,80,y);c.font=IF(600,38);c.fillStyle='rgba(255,255,255,.85)';c.fillText(l,80,y+58)});
- }}
-];
-let drawSeq=0;
-async function drawCards(){
-  if(!stats)return;const seq=++drawSeq;
-  try{await Promise.all([document.fonts.load(AF(900,100)),document.fonts.load(AF(800,60)),document.fonts.load(IF(600,40))])}catch(e){}
-  if(seq!==drawSeq)return;
-  const box=$('cards');box.innerHTML='';
-  const list=CARDS.filter(k=>!k.show||k.show());
-  list.forEach((k,i)=>{
-    const fig=document.createElement('figure'),cv=document.createElement('canvas');cv.width=W;cv.height=H;
-    cv.setAttribute('role','img');cv.setAttribute('aria-label',`Story image ${i+1} of ${list.length}`);
-    k.draw(cv.getContext('2d'));
-    const btn=document.createElement('button');btn.textContent=canShareFiles?'Share':'Save image';
-    btn.addEventListener('click',()=>sendCards([cv],i));
-    fig.append(cv,btn);box.append(fig);
-  });
-  $('shareNote').textContent=stats.people?"These images show other players' first names and last initials.":'';
-}
-const canShareFiles=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]})}catch(e){return false}})();
-const toFile=(cv,i)=>new Promise(r=>cv.toBlob(b=>r(new File([b],`pickleball-wrapped-${stats.year}-${i+1}.png`,{type:'image/png'})),'image/png'));
-async function sendCards(canvases,start=0){
-  const files=await Promise.all(canvases.map((cv,j)=>toFile(cv,start+j)));
-  if(canShareFiles&&navigator.canShare({files})){try{await navigator.share({files,title:'My Pickleball Wrapped'});return}catch(e){if(e.name==='AbortError')return}}
-  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,250))}
-}
-$('saveAll').textContent=canShareFiles?'Share all':'Save all';
-$('saveAll').addEventListener('click',()=>sendCards([...document.querySelectorAll('#cards canvas')]));
-$('shareBtn').addEventListener('click',()=>$('share').scrollIntoView({behavior:'smooth'}));
-$('bm').addEventListener('click',e=>{e.preventDefault();$('bmHint').innerHTML="Drag the button to your bookmarks bar rather than clicking it here. Then click the bookmark on your club's PodPlay site."});
-
-let start=null,emb=null;
-try{emb=JSON.parse($('embedded').textContent)}catch(e){}
-try{const s=localStorage.getItem('ppw-data');if(s)start=JSON.parse(s)}catch(e){}
-try{if(emb&&emb.events)load(emb,false);else if(start)load(start,false);else load(JSON.parse($('sample').textContent),true)}
-catch(e){load(JSON.parse($('sample').textContent),true)}
+/*PAGE*/
 }
 </script>
 </body>

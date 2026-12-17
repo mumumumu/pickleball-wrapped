@@ -1,0 +1,264 @@
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DOWF=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const md=l=>`${MON[l.m-1]} ${l.d}`;
+const fromWk=w=>{const dt=new Date((w*7-3)*864e5);return `${MON[dt.getUTCMonth()]} ${dt.getUTCDate()}`};
+const clock=min=>{const h=Math.floor(min/60),mi=min%60;return `${h%12||12}${mi?':'+String(mi).padStart(2,'0'):''} ${h<12?'AM':'PM'}`};
+const dateRange=(a,b)=>a.key===b.key?`on ${md(a)}`:`${md(a)} to ${md(b)}`;
+const word=(n,w,ws)=>n===1?w:(ws||w+'s');
+const plural=(n,w,ws)=>`${n} ${word(n,w,ws)}`;
+
+const tiles=rows=>rows.filter(Boolean).map(([b,h,p])=>`<div><div class="big">${esc(b)}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+const YOU={i:'you',my:'your'},ME={i:'I',my:'my'};
+const headline=(s,{i,my})=>[
+  [s.days,`${word(s.days,'day')} ${i} played`],
+  [s.people.length,`${word(s.people.length,'person','people')} ${i} shared a session with`],
+  s.streak>1?[s.streak,`weeks in a row, ${my} best streak`]:[s.weeks.length,`${word(s.weeks.length,'week')} on court`]
+];
+const biggestLabel=(n,{my})=>`${word(n,'other player')} at ${my} biggest session`;
+
+const SECTIONS=[
+ {id:'who',paint(s){
+   $('who').innerHTML=s.sample?`Sample season<small>Made-up players and sessions. Load your file to see yours.</small>`
+     :`${esc(s.you)}'s ${s.year} at ${esc(s.venue)}<small>${plural(s.total,'session')} in your file</small>`;
+ }},
+ {id:'hero',paint(s){
+   const {n,first,last}=s;
+   $('kick').textContent=`${s.venue} · ${s.you}'s ${s.year}`;
+   $('h1').innerHTML=`${plural(n,'session')}. <b>${plural(s.hours,'hour')} on court.</b>`;
+   $('heroLede').textContent=n===1?`One session, ${first.name?first.name+' ':''}on ${md(first.when)}. Here's how it went.`
+     :`From ${first.name||'your first session'} on ${md(first.when)} to ${md(last.when)}, here's your season in numbers.`;
+   $('heroStats').innerHTML=headline(s,YOU).map(([v,l])=>`<div><div class="big">${v}</div><span>${l}</span></div>`).join('');
+ }},
+ {id:'months',show:s=>s.months.length>1,paint(s){
+   const ms=s.months,[m,top]=s.topMonth;
+   $('mH').textContent=`${MONTH[m-1]} was your busiest month.`;
+   $('mP').textContent=`${plural(top,'session')} in ${MONTH[m-1]}, against an average of ${(s.n/ms.length).toFixed(1)} a month from ${MONTH[ms[0][0]-1]} to ${MONTH[ms[ms.length-1][0]-1]}.`;
+   $('bars').style.gridTemplateColumns=`repeat(${ms.length},minmax(0,1fr))`;
+   $('bars').innerHTML=ms.map(([m,c])=>`<div class="${c===top?'hot':''}"><b>${c}</b><i style="height:${c/top*80}%"></i><span>${MON[m-1]}</span></div>`).join('');
+ }},
+ {id:'streak',show:s=>s.span>2&&s.streak>1,paint(s){
+   const [a,b]=s.best,on=new Set(s.weeks);
+   $('sBig').textContent=s.streak;
+   $('sH').textContent='weeks in a row.';
+   $('sP').textContent=`You played every week from the week of ${fromWk(a)} through the week of ${fromWk(b)}. In all, you were on court in ${s.weeks.length} of the ${s.span} weeks from your first session to your last.`;
+   $('weeks').innerHTML=Array.from({length:s.span},(_,i)=>{const w=s.weeks[0]+i;return `<i class="${on.has(w)?(w>=a&&w<=b?'st':'on'):''}" title="Week of ${fromWk(w)}"></i>`}).join('');
+ }},
+ {id:'when',paint(s){
+   const {n,byDow,wkend,topDays,starts:st,earliest:e}=s,most=byDow[topDays[0]];
+   const where=`${md(e.when)}${e.name?`, at ${e.name}`:''}.`;
+   $('wH').textContent=(wkend*2>n?'A weekend player':'A weekday regular')+(s.evening*4>=n?' with an evening habit.':'.');
+   $('trio').innerHTML=tiles([
+     [wkend,word(wkend,'weekend session'),topDays.length===1?`${DOWF[topDays[0]]} was your day, with ${plural(most,'session')}.`
+       :`No one day stood out: ${topDays.map(i=>DOWF[i]).join(', ')} tied at ${most} each.`],
+     [clock(st[0][0]),'your most common start',`${plural(st[0][1],'session')} started then.`
+       +(st[1]?` Next: ${clock(st[1][0])} (${st[1][1]})`+(st[2]?` and ${clock(st[2][0])} (${st[2][1]})`:'')+'.':'')],
+     s.early?[s.early,`${word(s.early,'start')} before 9 AM`,`Your earliest was ${clock(e.when.minuteOfDay)} on ${where}`]
+       :[clock(e.when.minuteOfDay),'your earliest start',`On ${where}`]
+   ]);
+   $('days').innerHTML=byDow.map((c,i)=>`<div class="${i>4?'we':''}"><b>${c}</b><i style="height:${c/most*70}%"></i>${DOW[i]}</div>`).join('');
+ }},
+ {id:'home',show:s=>s.locs.length,paint(s){
+   const [[home,homeN]]=s.locs,many=s.locs.length>1;
+   $('hH').textContent=many?`${home} was home court.`:`Every session at ${home}.`;
+   $('hP').textContent=many?`${plural(homeN,'session')} there, ${Math.round(homeN/s.n*100)}% of your year.`:'';
+   $('locs').innerHTML=s.locs.slice(0,5).map(([l,c])=>`<div><i style="width:${Math.max(c/homeN*100,18)}%">${esc(l)}</i><b>${c}</b></div>`).join('');
+ }},
+ {id:'level',show:s=>s.levels.length,paint(s){
+   const step=(l,h,p)=>`<li><time>${md(l)}</time><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`;
+   $('steps').innerHTML=step(s.first.when,s.first.name||'First session','Your first session of the year.')
+     +s.levels.slice(-5).map(v=>step(v.firstSession.when,v.label,`${v.firstSession.name}. ${plural(v.n,'session')} like it this year.`)).join('');
+ }},
+ {id:'people',show:s=>s.people.length,paint(s){
+   const ppl=s.people,size=ppl.length,once=ppl.filter(p=>p.n===1).length,[top]=ppl;
+   $('pBig').textContent=size;
+   $('pP').textContent=size===1?'player was signed up for sessions with you.':'different players were signed up for sessions with you.'
+     +(once&&once<size?` You saw ${once} of them only once, and ${size-once} came back at least twice.`:once===size?' Each of them only once.':' Every one of them came back at least twice.');
+   $('pTop').innerHTML=`<b>${esc(top.name)}</b> was your most frequent partner, in ${plural(top.n,'session')} since ${md(top.first)}.`;
+   $('top').innerHTML=ppl.slice(0,10).map((p,i)=>`<li><span class="n">${i+1}</span><span class="who">${esc(p.name)}<small>first played ${md(p.first)}</small></span><span class="bar"><i style="width:${p.n/top.n*120}px"></i>${p.n}</span></li>`).join('');
+   $('pNote').textContent='"Sessions together" means you were both signed up for the same session, not necessarily on the same court.'
+     +(ppl.some(p=>p.series)?' League and series members show up for every week of the series they joined.':'');
+ }},
+ {id:'coach',show:s=>s.coaches.length||s.crew.length,paint(s){
+   $('cH').textContent=s.coaches.length&&s.crew.length?'The coaches and the crew.':s.coaches.length?'Your coaches.':'Your private court crew.';
+ }},
+ {id:'coachBox',show:s=>s.coaches.length,paint(s){
+   const coaches=s.coaches.slice(0,8),[top]=coaches;
+   $('cP').innerHTML=`<b>${esc(top.name)}</b> coached you most, in ${plural(top.n,'session')}, starting ${md(top.first)}.`;
+   $('coaches').innerHTML=coaches.map(c=>`<div><span>${esc(c.name)}</span><i style="width:${c.n/top.n*100}%"></i><b>${c.n}</b></div>`).join('');
+ }},
+ {id:'crewBox',show:s=>s.crew.length,paint(s){
+   $('crP').textContent=`${plural(s.privN,'private booking')} this year. These players joined you there:`;
+   $('crew').innerHTML=s.crew.slice(0,24).map(p=>`<span>${esc(p.name)}<b>${p.n}</b></span>`).join('');
+ }},
+ {id:'records',paint(s){
+   const {biggest:big,doubles:dbl,hours}=s,bigN=big.others.length,[usual,usualN]=s.usual;
+   $('recs').innerHTML=tiles([
+     bigN&&[bigN,biggestLabel(bigN,YOU),`${big.name||'A session'} on ${md(big.when)}${big.location?` at ${big.location}`:''}.`],
+     dbl.length&&[dbl.length,word(dbl.length,'doubleheader day'),`Two or more sessions in one day: ${dbl.slice(0,8).map(md).join(', ')}${dbl.length>8?' and more':''}.`],
+     [plural(usual,'hr'),'your usual session',`${plural(usualN,'session')} ran that long. In all, ${plural(hours,'hour')}`
+       +(hours>=24?`, about ${(hours/24).toFixed(1)} days of nonstop pickleball.`:' on court.')]
+   ]);
+ }},
+ {id:'end',paint(s){
+   $('eH').innerHTML=`See you in the kitchen <b>in ${s.year+1}.</b>`;
+   $('eP').textContent=s.sample?'A made-up sample season. Scroll down to make your own.'
+     :`Built from your ${s.venue} booking history: ${plural(s.n,'session')}, ${dateRange(s.first.when,s.last.when)}, ${s.year}.`;
+ }}
+];
+
+const W=1080,H=1920,M=80;
+const css=getComputedStyle(document.documentElement);
+const K=Object.fromEntries(['court','deep','ball','coral','paper','ink'].map(k=>[k,css.getPropertyValue('--'+k).trim()]));
+const AF=(w,z)=>`${w} ${z}px Archivo, Inter, sans-serif`,IF=(w,z)=>`${w} ${z}px Inter, sans-serif`;
+function wrapText(c,text,x,y,maxW,lh){
+  let line='';
+  for(const w of String(text).split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=w}else line=t}
+  if(line){c.fillText(line,x,y);y+=lh}
+  return y;
+}
+const FONT_STEP=4,SMALLEST_FONT=44;
+function fitFont(c,text,weight,size,maxW){for(;;size-=FONT_STEP){c.font=AF(weight,size);if(c.measureText(text).width<=maxW||size<=SMALLEST_FONT)return}}
+function drawBall(c,x,y,r){
+  c.save();c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x+r*.15,y+r*1.08,r*.9,r*.22,0,0,7);c.fill();
+  const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#f2ff8a');g.addColorStop(1,'#b9d40f');
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#93a80a';
+  for(const [dx,dy] of [[-.4,-.35],[.1,-.55],[.5,-.1],[0,0],[-.45,.3],[.15,.55],[.55,.4],[-.1,-.15]]){c.beginPath();c.arc(x+dx*r,y+dy*r,r*.11,0,7);c.fill()}
+  c.restore();
+}
+function right(c,text,y){c.textAlign='right';c.fillText(text,W-M,y);c.textAlign='left'}
+function frame(c,s,{bg,fg,soft}){
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.fillStyle=soft;c.font=IF(600,34);c.fillText(`${s.venue} · ${s.you}'s ${s.year}`,M,130);
+  c.font=AF(800,34);c.fillStyle=fg;c.fillText('Pickleball Wrapped',M,H-90);
+  c.font=IF(600,30);c.fillStyle=soft;right(c,'dink.lmao.dev',H-90);
+}
+function row(c,big,label,y,bigColor,fg){
+  fitFont(c,big,900,96,W-2*M);c.fillStyle=bigColor;c.fillText(big,M,y);
+  c.font=IF(600,38);c.fillStyle=fg;c.fillText(label,M,y+58);
+}
+const CARDS=[
+ {key:'season',theme:{bg:K.court,fg:'#fff',soft:'rgba(255,255,255,.75)'},draw(c,s){
+   drawBall(c,860,420,170);
+   c.fillStyle=K.ball;fitFont(c,String(s.n),900,400,700);c.fillText(s.n,72,700);
+   c.fillStyle='#fff';c.font=AF(900,110);c.fillText(word(s.n,'session')+'.',M,840);
+   c.font=AF(800,64);c.fillStyle=K.ball;c.fillText(`${plural(s.hours,'hour')} on court`,M,950);
+   headline(s,ME).forEach(([b,l],i)=>{
+     const y=1180+i*190;
+     c.fillStyle='rgba(255,255,255,.3)';c.fillRect(M,y-120,W-2*M,3);
+     row(c,String(b),l,y,'#fff','rgba(255,255,255,.85)');
+   });
+ }},
+ {key:'months',theme:{bg:K.ball,fg:K.ink,soft:'rgba(11,22,48,.7)'},show:s=>s.months.length>1,draw(c,s){
+   const ms=s.months,[m,top]=s.topMonth,base=1640,gap=ms.length>8?14:22,bw=(W-2*M-gap*(ms.length-1))/ms.length;
+   c.fillStyle=K.ink;c.font=AF(900,104);const y=wrapText(c,`${MONTH[m-1]} was my busiest month.`,M,300,W-2*M,110);
+   c.font=IF(600,44);c.fillStyle='rgba(11,22,48,.8)';c.fillText(`${plural(top,'session')}, and ${s.n} in all.`,M,y+20);
+   c.textAlign='center';
+   ms.forEach(([m,v],i)=>{
+     const x=M+i*(bw+gap),h=Math.max(6,v/top*820);
+     c.fillStyle=v===top?K.coral:K.court;c.beginPath();c.roundRect(x,base-h,bw,h,[14,14,0,0]);c.fill();
+     c.fillStyle=K.ink;c.font=AF(800,Math.min(46,bw*.6));c.fillText(v,x+bw/2,base-h-18);
+     c.font=IF(600,Math.min(34,bw*.42));c.fillText(MON[m-1],x+bw/2,base+50);
+   });
+ }},
+ {key:'people',theme:{bg:K.paper,fg:K.ink,soft:'rgba(11,22,48,.65)'},show:s=>s.people.length,draw(c,s){
+   const size=s.people.length,top=s.people.slice(0,5),most=top[0].n;
+   c.fillStyle=K.ink;c.font=AF(900,110);c.fillText('My people.',M,300);
+   c.fillStyle=K.coral;c.font=AF(900,300);c.fillText(size,72,620);
+   c.fillStyle=K.ink;c.font=IF(600,44);wrapText(c,`${word(size,'player')} shared a session with me this year.`,M,700,W-2*M,58);
+   c.fillStyle='rgba(11,22,48,.65)';c.font=IF(600,32);right(c,'sessions together',880);
+   top.forEach((p,i)=>{
+     const y=930+i*150;
+     c.fillStyle=K.court;c.font=AF(900,56);c.fillText(i+1,M,y);
+     c.fillStyle=K.ink;c.font=AF(800,54);c.fillText(p.name,170,y);
+     c.fillStyle=i?K.ball:K.coral;c.beginPath();c.roundRect(170,y+26,Math.max((W-2*M-260)*p.n/most,12),26,13);c.fill();
+     c.fillStyle=K.ink;c.font=AF(900,54);right(c,p.n,y);
+     c.fillStyle='rgba(11,22,48,.12)';c.fillRect(M,y+80,W-2*M,2);
+   });
+ }},
+ {key:'habits',theme:{bg:K.deep,fg:'#fff',soft:'rgba(255,255,255,.7)'},draw(c,s){
+   const [coach]=s.coaches,bigN=s.biggest.others.length;
+   c.fillStyle='#fff';c.font=AF(900,110);c.fillText('How I played.',M,300);
+   [
+     [String(s.wkend),word(s.wkend,'weekend session')],
+     s.topDays.length===1&&[DOWF[s.topDays[0]],'my day on court'],
+     [clock(s.starts[0][0]),'my usual start time'],
+     s.locs.length&&[s.locs[0][0],'home court'],
+     coach&&[coach.name,`coached me ${plural(coach.n,'time')}`],
+     bigN&&[String(bigN),biggestLabel(bigN,ME)]
+   ].filter(Boolean).forEach(([b,l],i)=>row(c,b,l,520+i*215,K.ball,'rgba(255,255,255,.85)'));
+ }}
+];
+
+const canShareFiles=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]})}catch(e){return false}})();
+let drawSeq=0;
+async function drawCards(s){
+  const seq=++drawSeq;
+  try{await Promise.all([document.fonts.load(AF(900,100)),document.fonts.load(AF(800,60)),document.fonts.load(IF(600,40))])}catch(e){}
+  if(seq!==drawSeq)return;
+  const list=CARDS.filter(k=>!k.show||k.show(s));
+  $('cards').replaceChildren(...list.map((k,i)=>{
+    const fig=document.createElement('figure'),cv=document.createElement('canvas'),btn=document.createElement('button');
+    cv.width=W;cv.height=H;cv.dataset.file=`pickleball-wrapped-${s.year}-${k.key}.png`;
+    cv.setAttribute('role','img');cv.setAttribute('aria-label',`Story image ${i+1} of ${list.length}`);
+    const c=cv.getContext('2d');frame(c,s,k.theme);k.draw(c,s);
+    btn.textContent=canShareFiles?'Share':'Save image';
+    btn.addEventListener('click',()=>sendCards([cv]));
+    fig.append(cv,btn);
+    return fig;
+  }));
+  $('shareNote').textContent=s.people.length?"These images show other players' first names and last initials.":'';
+}
+const toFile=cv=>new Promise(r=>cv.toBlob(b=>r(new File([b],cv.dataset.file,{type:'image/png'})),'image/png'));
+async function sendCards(canvases){
+  const files=await Promise.all(canvases.map(toFile));
+  if(canShareFiles&&navigator.canShare({files})){try{await navigator.share({files,title:'My Pickleball Wrapped'});return}catch(e){if(e.name==='AbortError')return}}
+  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,250))}
+}
+
+let file,year;
+const SAVED='ppw-data';
+
+function render(){
+  const s=compute(file,year);
+  $('year').hidden=file.years.length<2;
+  $('year').innerHTML=file.years.map(y=>`<option${y===year?' selected':''}>${y}</option>`).join('');
+  for(const sec of SECTIONS){const on=!sec.show||!!sec.show(s);$(sec.id).hidden=!on;if(on)sec.paint(s)}
+  document.title=s.sample?'Pickleball Wrapped':`${s.you}'s ${year} · Pickleball Wrapped`;
+  drawCards(s);
+}
+function load(obj,sample){
+  file={...readExport(obj),sample};year=defaultYear(file);
+  render();
+}
+function show(err){$('err').hidden=!err;$('errMsg').textContent=err||''}
+async function readFile(f){
+  try{const obj=JSON.parse(await f.text());load(obj,false);show('');try{localStorage.setItem(SAVED,JSON.stringify(obj))}catch(e){}scrollTo({top:0,behavior:'smooth'})}
+  catch(e){show(e instanceof BadFile?e.message:"Couldn't read that file. Make sure it's the podplay-history.json the script saved.")}
+}
+
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value=''});
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===drop)drop.classList.remove('over')}));
+addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)readFile(f)});
+$('year').addEventListener('change',e=>{year=+e.target.value;render()});
+$('howBtn').addEventListener('click',()=>$('how').scrollIntoView({behavior:'smooth'}));
+$('shareBtn').addEventListener('click',()=>$('share').scrollIntoView({behavior:'smooth'}));
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected: press Ctrl+C or Cmd+C'}
+  setTimeout(()=>$('copy').textContent='Copy script',2500);
+});
+$('saveAll').textContent=canShareFiles?'Share all':'Save all';
+$('saveAll').addEventListener('click',()=>sendCards([...document.querySelectorAll('#cards canvas')]));
+$('bm').addEventListener('click',e=>{e.preventDefault();$('bmHint').innerHTML="Drag the button to your bookmarks bar rather than clicking it here. Then click the bookmark on your club's PodPlay site."});
+
+const parsed=id=>JSON.parse($(id).textContent);
+const stored=()=>{try{return JSON.parse(localStorage.getItem(SAVED))}catch(e){return null}};
+const opens=obj=>{try{load(obj,false);return true}catch(e){return false}};
+if(!opens(parsed('embedded'))&&!opens(stored()))load(parsed('sample'),true);

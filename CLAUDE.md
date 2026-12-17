@@ -2,10 +2,19 @@
 
 Static single-page site. No framework, no npm.
 
-- `src/template.html`: the whole page (CSS, HTML, and the script that computes
-  every stat from an export). Placeholders `/*SCRIPT*/`, `/*SAMPLE*/` and
-  `/*EMBEDDED*/` are filled by `build.py`. `/*EMBEDDED*/` stays `null` for the
-  public site.
+- `src/template.html`: the page's CSS and HTML. `build.py` fills its
+  placeholders: `/*PAGE*/` (the two scripts below), `/*SCRIPT*/` and
+  `/*BOOKMARKLET*/` (both from `extract.js`), `/*FAVICON*/`, `/*SAMPLE*/` and
+  `/*EMBEDDED*/`. `/*EMBEDDED*/` stays `null` for the public site;
+  `python3 build.py some-export.json` builds a private copy that opens on it.
+- `src/stats.js`: works out the numbers, with no DOM. `readExport()` is the
+  only function that reads and checks an export. `compute(file, year)` returns
+  the `stats` object for a year. `tools/check.js` runs both under node against
+  the sample.
+- `src/page.js`: draws `stats`. `SECTIONS` lists the page's sections (`id`,
+  optional `show(s)`, `paint(s)`) and `CARDS` lists the story images (`key`,
+  `theme`, optional `show(s)`, `draw(c, s)`). Add a new stat in `compute()`.
+  Sections and cards both read it from `s`.
 - `src/extract.js`: the console script users run on their club's
   `*.podplay.app` site. It reads the Firebase ID token from IndexedDB
   (`firebaseLocalStorageDb` / `firebaseLocalStorage`), calls `/apis/v2/events`
@@ -16,8 +25,6 @@ Static single-page site. No framework, no npm.
   stripped, URL-encoded by `build.py`. So `extract.js` must not rely on
   comments ending a line of code, and anything it reports goes through `say()`
   (alert + console), since bookmark users have no console open.
-- Story cards (share section) are drawn on canvas by the `CARDS` list in the
-  template from the `stats` object that `render()` fills.
 - `src/og.png` and `src/apple-touch-icon.png` come from `tools/make_images.py`.
   Re-run it after changing the court drawing, title or favicon.
 - `build.py` writes `public/` (git-ignored). The GitHub Actions
@@ -25,11 +32,11 @@ Static single-page site. No framework, no npm.
 
 Rules:
 - Other players are always first name + last initial (`extract.js` saves them
-  that way and the page shortens anything longer). Don't add a full-name option.
+  that way and `readExport()` shortens anything longer). Don't add a full-name option.
 - Never commit real exports (`podplay-history*.json`). They hold other members' names.
 - Every value from an export is text. Escape it before it goes into innerHTML
-  (`esc()` in the template).
-- The page script is plain JS in one `{ }` block. One syntax error blanks every
-  section, so run `node --check` on the extracted script after edits. Watch for
-  apostrophes inside single-quoted strings.
+  (`esc()` in `page.js`; `tiles()` escapes all three of its fields).
+- `stats.js` and `page.js` share one `{ }` block in the built page. One syntax
+  error blanks every section, so after edits run `node --check` on both and
+  `node tools/check.js`. Watch for apostrophes inside single-quoted strings.
 - Check layout at 390px and 720px wide after visual changes.

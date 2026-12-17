@@ -17,10 +17,10 @@ The page works everything out in your browser: sessions, hours, months, your
 weekly streak, when and where you play, your path through the levels, your most
 frequent partners, coaches, private-court crew and season records. It also
 makes story-sized images to share.
-Nothing is uploaded anywhere.
+It uploads nothing.
 
 The script saves other players as first name plus last initial, the way
-PodPlay's own app shows them. Full last names are never saved.
+PodPlay's own app shows them. It never saves full last names.
 
 ## Build
 
@@ -29,10 +29,13 @@ python3 build.py              # writes public/ from src/
 python3 tools/make_images.py  # re-renders src/og.png and src/apple-touch-icon.png
 ```
 
-`src/template.html` is the page. `build.py` fills in the bookmarklet (built from
-`src/extract.js`), the script shown for console use, the favicon and
-`src/sample.json` (a made-up sample season the page opens on), and copies the
-preview image and icons. Pushing to `main` deploys `public/` to GitHub Pages with
+`src/template.html` is the page's HTML and CSS. `build.py` fills in the rest:
+the page script, the bookmarklet, the script shown for console use, the favicon
+and the sample season. It also copies the preview image and icons.
+
+`src/stats.js` works out the numbers and `src/page.js` draws them. The
+bookmarklet comes from `src/extract.js`. `src/sample.json` is the made-up season
+the page opens on. `node tools/check.js` checks the numbers against the sample. Pushing to `main` deploys `public/` to GitHub Pages with
 `.github/workflows/pages.yml`.
 
 ## Caveats
