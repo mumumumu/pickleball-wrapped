@@ -27,7 +27,8 @@ Static single-page site. No framework, no npm.
   "Court booking", since PodPlay names them after whoever booked them.
 - "The little things" (persona, standing date, days in a row, holidays,
   milestones, day-one crew) come from `littleThings()` and `persona()` in
-  `stats.js`; `littleTiles()` in `page.js` turns them into tiles and the card.
+  `stats.js`; `littleTiles()` in `page.js` turns them into tiles. The "How I played" card
+  mixes the best of them with session types, home club and coach.
 - `src/sample.json`: a made-up sample season, with no real people. Keep it that way.
 - The bookmarklet is `extract.js` with whole-line comments and indentation
   stripped, URL-encoded by `build.py`. So `extract.js` must not rely on

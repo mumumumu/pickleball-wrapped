@@ -51,3 +51,5 @@ Not affiliated with PodPlay or any club.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+Built with help from Claude.

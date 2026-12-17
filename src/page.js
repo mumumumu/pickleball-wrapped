@@ -229,24 +229,19 @@ const CARDS=[
      c.fillStyle='rgba(11,22,48,.12)';c.fillRect(M,y+80,W-2*M,2);
    });
  }},
- {key:'little',theme:{bg:K.coral,fg:K.ink,soft:'rgba(11,22,48,.7)'},draw(c,s){
-   c.fillStyle=K.ink;c.font=AF(900,104);c.fillText('The little things.',M,300);
-   littleTiles(s).filter(t=>t[3]!=='names').slice(0,5).forEach(([h,b],i)=>{
-     const y=520+i*250;
-     c.font=IF(600,36);c.fillStyle='rgba(11,22,48,.75)';c.fillText(h.replace(/^Your /,'My '),M,y-100);
-     fitFont(c,b,900,88,W-2*M);c.fillStyle=K.ink;c.fillText(b,M,y);
-   });
- }},
- {key:'habits',theme:{bg:K.deep,fg:'#fff',soft:'rgba(255,255,255,.7)'},draw(c,s){
-   const [coach]=s.coaches,bigN=s.biggest.others.length;
-   c.fillStyle='#fff';c.font=AF(900,110);c.fillText('How I played.',M,300);
+ {key:'played',theme:{bg:K.coral,fg:K.ink,soft:'rgba(11,22,48,.7)'},draw(c,s){
+   const [coach]=s.coaches,{slots:[slot],daysInRow:r,holidays:hol}=s;
+   c.fillStyle=K.ink;c.font=AF(900,110);c.fillText('How I played.',M,300);
    [
+     [s.persona[0],'my pickleball persona'],
      ...s.types.slice(0,2).map(t=>[String(t.n),plural(t.n,...(TYPE_NOUN[t.type]||TYPE_NOUN.Other)).replace(/^\d+ /,'')]),
-     s.multi?[s.clubs[0][0],'my home club']:s.locs.length&&[s.locs[0][0],'home court'],
+     slot&&[slotName(slot),'my standing date'],
+     s.multi?[s.clubs[0][0],'my home club']:s.locs.length&&[s.locs[0][0],'my home court'],
      coach&&[coach.name,`coached me ${plural(coach.n,'time')}`],
-     bigN&&[String(bigN),biggestLabel(bigN,ME)],
+     r.n>=3&&[`${r.n} days`,'my most days in a row'],
+     hol.length>1&&[String(hol.length),'holidays on court'],
      s.doubles.length&&[String(s.doubles.length),word(s.doubles.length,'doubleheader day')]
-   ].filter(Boolean).slice(0,6).forEach(([b,l],i)=>row(c,b,l,520+i*215,K.ball,'rgba(255,255,255,.85)'));
+   ].filter(Boolean).slice(0,7).forEach(([b,l],i)=>row(c,b,l,500+i*185,K.ink,'rgba(11,22,48,.8)'));
  }}
 ];
 
