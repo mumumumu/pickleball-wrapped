@@ -14,6 +14,7 @@ for (const file of files) {
     assert.equal(sum(s.starts.map(x => x[1])), s.n);
     assert(s.streak >= 1 && s.streak <= s.weeks.length && s.weeks.length <= s.span);
     assert(s.days <= s.n && s.doubles.length <= s.days);
+    assert.equal(sum(s.types.map(t => t.n)), s.n);
     assert(s.people.every(p => /^\S+( \S\.)?$/.test(p.name)), 'names are first name + last initial');
     JSON.stringify(s);
   }

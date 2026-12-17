@@ -47,3 +47,7 @@ Pushing to `main` deploys `public/` to GitHub Pages with
   and series sign-ups list every member for every week.
 
 Not affiliated with PodPlay or any club.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -169,6 +169,26 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 </section>
 
 <style>
+#mix{background:#fff;color:var(--ink)}
+.stack{display:flex;height:64px;border-radius:14px;overflow:hidden;margin-top:30px;gap:3px;background:#fff}
+.stack i{min-width:8px}
+.types{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 28px}
+.types li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:12px 0;border-top:1px solid rgba(11,22,48,.12)}
+.types li::before{content:"";width:18px;height:18px;border-radius:5px;background:var(--c);align-self:center}
+.types strong{font:800 19px Archivo,sans-serif}
+.types b{font:800 22px Archivo,sans-serif;text-align:right}
+.types small{grid-column:2/-1;font-size:14px;color:rgba(11,22,48,.7)}
+</style>
+<section id="mix" class="band">
+ <div class="in">
+  <h2 id="xH"></h2>
+  <p class="lede" id="xP"></p>
+  <div class="stack" id="stack" role="img"></div>
+  <ul class="types" id="types"></ul>
+ </div>
+</section>
+
+<style>
 #home{background:var(--coral);color:var(--ink)}
 .locs{margin-top:30px;display:grid;gap:10px}
 .locs div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:end;padding-bottom:6px}
@@ -366,19 +386,19 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
     <pre id="code">/*SCRIPT*/</pre>
    </div>
   </details>
-  <p class="note">PodPlay doesn't publish this API, so a change on their end can break the script.</p>
  </div>
 </section>
 
 <style>
 footer{background:var(--ink);padding:28px max(5vw,16px);font-size:14px}
-footer .in{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
+footer .in{display:grid;gap:10px}
+footer p{margin:0;max-width:90ch;line-height:1.6;color:rgba(255,255,255,.85)}
 footer a{color:var(--ball);font-weight:600}
 </style>
 <footer>
  <div class="in">
-  <span>Pickleball Wrapped is open source: <a href="https://github.com/mumumumu/pickleball-wrapped">github.com/mumumumu/pickleball-wrapped</a></span>
-  <span>Not affiliated with PodPlay or any club.</span>
+  <p>Your file never leaves your browser, and this site doesn't collect or store your data. Stats come from your bookings and sign-ups, not check-ins or who was on your court. Pickleball Wrapped uses PodPlay's unofficial API, so it may stop working, and isn't affiliated with PodPlay or any club.</p>
+  <p>Open source under the MIT license: <a href="https://github.com/mumumumu/pickleball-wrapped">github.com/mumumumu/pickleball-wrapped</a></p>
  </div>
 </footer>
 

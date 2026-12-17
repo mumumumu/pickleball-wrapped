@@ -28,6 +28,10 @@ const LEVELS=[
 const GOAL=/\b(?:(?:road|path|journey|bridge)\s+to|towards?|prep(?:aring)?\s+for)\b.*$/i;
 const levelsOf=name=>{const n=name.replace(GOAL,'');return LEVELS.flatMap(([re,label])=>{const m=n.match(re);return m?[label||m[1]+' level']:[]})};
 
+// PodPlay's session types, as the page names them. Anything else counts as "Other".
+const TYPES=[['OPEN_PLAY','Open play'],['LEAGUE_NIGHT','League'],['ADULT_CLASS','Clinics'],['PRIVATE','Court bookings'],['BOOKING','Court bookings'],['TOURNAMENT','Tournaments']];
+const typeOf=kind=>(TYPES.find(([k])=>kind===k)||[,'Other'])[1];
+
 class BadFile extends Error{}
 
 function session(e,club){
@@ -93,6 +97,7 @@ function compute(file,year,club){
     levels:levelsReachedAfterOpening,
     people:roster(ev,e=>e.others),coaches:roster(ev,e=>e.coaches),
     privN:priv.length,crew:roster(priv,e=>e.others),
+    types:[...group(ev,e=>typeOf(e.kind))].map(([type,a])=>({type,n:a.length,names:tally(a,e=>e.name)})).sort((a,b)=>b.n-a.n),
     biggest,doubles:perDay.filter(a=>a.length>1).map(a=>a[0].when),
     usual:tally(ev,e=>Math.round(e.hrs*2)/2)[0]};
 }

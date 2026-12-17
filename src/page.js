@@ -20,6 +20,9 @@ const headline=(s,{i,my})=>[
   s.streak>1?[s.streak,`weeks in a row, ${my} best streak`]:[s.weeks.length,`${word(s.weeks.length,'week')} on court`]
 ];
 const byline=s=>`${s.venue} · ${s.you}'s ${s.year}`;
+const TYPE_NOUN={'Open play':['open play session'],'League':['league night'],'Clinics':['clinic'],'Court bookings':['court booking'],'Tournaments':['tournament'],'Other':['other session']};
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const TYPE_COLOR={'Open play':'var(--court)','League':'var(--coral)','Clinics':'var(--ball)','Court bookings':'var(--ink)','Tournaments':'#8a5cf6','Other':'#9aa3b5'};
 const biggestLabel=(n,{my})=>`${word(n,'other player')} at ${my} biggest session`;
 
 const SECTIONS=[
@@ -62,6 +65,18 @@ const SECTIONS=[
        :[clock(e.when.minuteOfDay),'your earliest start',`On ${where}`]
    ]);
    $('days').innerHTML=byDow.map((c,i)=>`<div class="${i>4?'we':''}"><b>${c}</b><i style="height:${c/most*70}%"></i>${DOW[i]}</div>`).join('');
+ }},
+ {id:'mix',paint(s){
+   const T=s.types,[top]=T,share=t=>Math.round(t.n/s.n*100);
+   $('xH').textContent=T.length===1?`All ${top.type.toLowerCase()}.`:top.n*2>s.n?`${top.type} was your game.`:'A bit of everything.';
+   $('xP').textContent=T.length===1?`Every one of your ${plural(s.n,'session')} was ${top.type.toLowerCase()}.`
+     :`${andList(T.map(t=>plural(t.n,...(TYPE_NOUN[t.type]||TYPE_NOUN.Other))))}.`;
+   $('stack').setAttribute('aria-label',T.map(t=>`${t.type} ${t.n}`).join(', '));
+   $('stack').innerHTML=T.map(t=>`<i style="flex:${t.n};background:${TYPE_COLOR[t.type]||TYPE_COLOR.Other}" title="${esc(t.type)}: ${t.n}"></i>`).join('');
+   $('types').innerHTML=T.map(t=>{
+     const [[name,k]]=t.names,detail=t.type==='Court bookings'?'':t.names.length===1?name:k>1?`Most often ${name} (${k})`:plural(t.names.length,'kind');
+     return `<li style="--c:${TYPE_COLOR[t.type]||TYPE_COLOR.Other}"><strong>${esc(t.type)}</strong><b>${t.n}</b><small>${share(t)}% of sessions${detail?' · '+esc(detail):''}</small></li>`;
+   }).join('');
  }},
  {id:'home',show:s=>s.locs.length,paint(s){
    const [[home,homeN]]=s.locs,many=s.locs.length>1;
@@ -188,12 +203,13 @@ const CARDS=[
    c.fillStyle='#fff';c.font=AF(900,110);c.fillText('How I played.',M,300);
    [
      [String(s.wkend),word(s.wkend,'weekend session')],
+     s.types.length>1&&[String(s.types[0].n),`${s.types[0].type.toLowerCase()} ${word(s.types[0].n,'session')}`],
      s.topDays.length===1&&[DOWF[s.topDays[0]],'my day on court'],
      [clock(s.starts[0][0]),'my usual start time'],
      s.multi?[s.clubs[0][0],'my home club']:s.locs.length&&[s.locs[0][0],'home court'],
      coach&&[coach.name,`coached me ${plural(coach.n,'time')}`],
      bigN&&[String(bigN),biggestLabel(bigN,ME)]
-   ].filter(Boolean).forEach(([b,l],i)=>row(c,b,l,520+i*215,K.ball,'rgba(255,255,255,.85)'));
+   ].filter(Boolean).slice(0,6).forEach(([b,l],i)=>row(c,b,l,520+i*215,K.ball,'rgba(255,255,255,.85)'));
  }}
 ];
 

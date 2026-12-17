@@ -22,6 +22,9 @@ Static single-page site. No framework, no npm.
   with `Authorization: Bearer`, and downloads `podplay-history-<club>.json` (named after the subdomain) in format
   `podplay-wrapped/1`. A session's `location` is its court's area name from
   `/areas` ("Times Square", "Hunter's Point"), falling back to the address city.
+- Session types (`types` in `stats`) come from each session's `kind`, PodPlay's
+  subtype: `TYPES` in `stats.js` names them. Private bookings are saved as
+  "Court booking", since PodPlay names them after whoever booked them.
 - `src/sample.json`: a made-up sample season, with no real people. Keep it that way.
 - The bookmarklet is `extract.js` with whole-line comments and indentation
   stripped, URL-encoded by `build.py`. So `extract.js` must not rely on
