@@ -47,7 +47,11 @@
     };
 
     // 3. Your history, a page at a time, until PodPlay returns a short page.
-    const [me, venue] = await Promise.all([api("/users/current"), api("/tenants/current").catch(() => ({}))]);
+    const [me, venue, areas] = await Promise.all([api("/users/current"), api("/tenants/current").catch(() => ({})),
+      api("/areas").catch(() => ({}))]);
+    // A club's locations ("Times Square", "Hunter's Point") are its areas. Very long
+    // names ("CityPicklePalooza presented by ...") use the area's short name instead.
+    const areaName = new Map((areas.items || []).map(a => [a.id, clean((a.displayName || "").length > 24 ? a.displayNameShort : a.displayName)]));
     const perPage = 50;
     const end = new Date(Date.now() + 864e5).toISOString();
     const q = ["selfOnly=true", "excludeListed=true", "includeSuspended=true", "expand=items._links.pods",
@@ -83,7 +87,7 @@
         }
         return { id: e.id, name: clean(e.name), kind: e.subtype || e.type, start: e.startTime, end: e.endTime,
           tz: pod.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-          location: pod.address?.city || pod.displayName || "", players };
+          location: areaName.get(pod.area?.id) || pod.address?.city || pod.displayName || "", players };
       });
     if (!events.length) throw new Error("No past sessions found on this account.");
 

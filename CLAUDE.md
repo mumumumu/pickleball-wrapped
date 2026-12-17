@@ -20,7 +20,8 @@ Static single-page site. No framework, no npm.
   `*.podplay.app` site. It reads the Firebase ID token from IndexedDB
   (`firebaseLocalStorageDb` / `firebaseLocalStorage`), calls `/apis/v2/events`
   with `Authorization: Bearer`, and downloads `podplay-history-<club>.json` (named after the subdomain) in format
-  `podplay-wrapped/1`.
+  `podplay-wrapped/1`. A session's `location` is its court's area name from
+  `/areas` ("Times Square", "Hunter's Point"), falling back to the address city.
 - `src/sample.json`: a made-up sample season, with no real people. Keep it that way.
 - The bookmarklet is `extract.js` with whole-line comments and indentation
   stripped, URL-encoded by `build.py`. So `extract.js` must not rely on
