@@ -68,7 +68,7 @@ const SECTIONS=[
    $('hH').textContent=s.multi?`${s.clubs[0][0]} was home base.`:many?`${home} was home court.`:`Every session at ${home}.`;
    $('hP').textContent=s.multi?`${s.clubs.map(([c,k])=>`${plural(k,'session')} at ${c}`).join(', ')}.`
      :many?`${plural(homeN,'session')} there, ${Math.round(homeN/s.n*100)}% of your ${s.club?s.club+' sessions':'year'}.`:'';
-   $('locs').innerHTML=s.locs.slice(0,5).map(([l,c])=>`<div><i style="width:${Math.max(c/homeN*100,18)}%">${esc(l)}</i><b>${c}</b></div>`).join('');
+   $('locs').innerHTML=s.locs.slice(0,5).map(([l,c,club])=>`<div><span><strong>${esc(l)}</strong>${club?`<small>${esc(club)}</small>`:''}</span><b>${c}</b><i style="width:${Math.max(c/homeN*100,2)}%"></i></div>`).join('');
  }},
  {id:'level',show:s=>s.levels.length,paint(s){
    const step=(l,h,p)=>`<li><time>${md(l)}</time><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`;

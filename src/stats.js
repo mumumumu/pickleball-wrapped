@@ -88,7 +88,7 @@ function compute(file,year,club){
     byDow,topDays:byDow.flatMap((c,i)=>c===dowMax?[i]:[]),wkend:byDow[5]+byDow[6],
     starts:tally(ev,e=>e.when.minuteOfDay),earliest:ev.reduce((a,e)=>e.when.minuteOfDay<a.when.minuteOfDay?e:a),
     early:ev.filter(e=>e.when.h<9).length,evening:ev.filter(e=>e.when.h>=17).length,
-    locs:tally(ev.filter(e=>e.location),e=>multi?`${e.location} (${e.club})`:e.location),
+    locs:tally(ev.filter(e=>e.location),e=>multi?e.club+'\n'+e.location:e.location).map(([k,c])=>{const [club,name]=multi?k.split('\n'):['',k];return [name,c,club]}),
     levels:levelsReachedAfterOpening,
     people:roster(ev,e=>e.others),coaches:roster(ev,e=>e.coaches),
     privN:priv.length,crew:roster(priv,e=>e.others),

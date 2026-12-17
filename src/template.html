@@ -171,10 +171,12 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 <style>
 #home{background:var(--coral);color:var(--ink)}
 .locs{margin-top:30px;display:grid;gap:10px}
-.locs div{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:12px;align-items:center}
-.locs i{display:flex;align-items:center;height:56px;border-radius:12px;background:var(--ink);color:#fff;font:800 16px Archivo,sans-serif;padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.locs div+div i{background:#fff;color:var(--ink)}
+.locs div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:end;padding-bottom:6px}
+.locs strong{font:800 19px/1.2 Archivo,sans-serif}
+.locs small{display:block;font-size:14px;font-weight:600;opacity:.75}
 .locs b{font:800 22px Archivo,sans-serif;text-align:right}
+.locs i{grid-column:1/-1;display:block;height:16px;border-radius:8px;background:#fff}
+.locs div:first-child i{background:var(--ink)}
 </style>
 <section id="home" class="band">
  <div class="in">
