@@ -286,7 +286,7 @@ function render(){
   $('year').innerHTML=years.map(y=>`<option${y===year?' selected':''}>${y}</option>`).join('');
   $('chips').hidden=file.sample;
   $('chips').innerHTML=file.sample?'':parts.map((p,i)=>`<span>${esc(p.part.venue)} <b>${p.part.events.length}</b><button data-i="${i}" aria-label="Remove ${esc(p.part.venue)}">×</button></span>`).join('');
-  $('howBtn').textContent=file.sample?'Make your own':'Add another club';$('howBtn').classList.toggle('ghost',!file.sample);$('nudge').hidden=!file.sample;
+  $('howBtn').textContent=file.sample?'Make your own':'Add another club';$('howBtn').classList.toggle('ghost',!file.sample);
   for(const sec of SECTIONS){const on=!sec.show||!!sec.show(s);$(sec.id).hidden=!on;if(on)sec.paint(s)}
   document.title=s.sample?'Pickleball Wrapped':`${s.you}'s ${year} · Pickleball Wrapped`;
   drawCards(s);
