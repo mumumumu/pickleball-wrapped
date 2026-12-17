@@ -95,7 +95,7 @@
     // Named after the club's site (yourclub.podplay.app -> podplay-history-yourclub.json),
     // so files from different clubs don't overwrite each other.
     const name = `podplay-history-${location.hostname.split(".")[0].replace(/[^a-z0-9-]/gi, "")}.json`;
-    const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(out)], { type: "application/octet-stream" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove();
     say(`Saved ${name} with ${events.length} sessions. Go back to dink.lmao.dev and drop it in.`);
