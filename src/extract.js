@@ -3,8 +3,8 @@
 // into the browser console. It saves podplay-history.json with your past
 // sessions and who signed up for them.
 //
-// Other players are saved as first name + last initial (Ana R.), the way
-// PodPlay's own app shows them. Full last names are never saved.
+// It saves other players as first name + last initial (Ana R.), the way
+// PodPlay's own app shows them. It never saves full last names.
 (async () => {
   const say = msg => { console.log(msg); alert(msg); };
   try {
@@ -37,20 +37,22 @@
     const clean = s => (s || "").replace(/\s+/g, " ").trim();
     const nameOf = (first, last, full) => {
       first = clean(first); last = clean(last);
-      if (!first && !last) [first, ...last] = clean(full).split(" "), last = last.join(" ");
+      if (!first && !last) {
+        const words = clean(full).split(" ");
+        first = words[0]; last = words.slice(1).join(" ");
+      }
       const f = first.split(" ")[0] || "";
       const l = last ? last[0].toUpperCase() + "." : "";
       return clean(`${f} ${l}`);
     };
 
-    // 3. Your history, 50 sessions a page, until PodPlay returns a short page.
-    // A page that brings nothing new stops it, so it can't loop forever.
-    const me = await api("/users/current");
-    const venue = await api("/tenants/current").catch(() => ({}));
+    // 3. Your history, a page at a time, until PodPlay returns a short page.
+    const [me, venue] = await Promise.all([api("/users/current"), api("/tenants/current").catch(() => ({}))]);
+    const perPage = 50;
     const end = new Date(Date.now() + 864e5).toISOString();
     const q = ["selfOnly=true", "excludeListed=true", "includeSuspended=true", "expand=items._links.pods",
       "expand=items._links.invitations", "expand=items._links.invitations.items._links.inviteeProfile",
-      "startTime=1970-01-01T00:00:00.000Z", "endTime=" + end, "sort=-startTime", "ipp=50"].join("&");
+      "startTime=1970-01-01T00:00:00.000Z", "endTime=" + end, "sort=-startTime", "ipp=" + perPage].join("&");
     const items = [], ids = new Set();
     for (let page = 1; ; page++) {
       const got = (await api(`/events?${q}&page=${page}`)).items || [];
@@ -58,12 +60,13 @@
       fresh.forEach(e => ids.add(e.id));
       items.push(...fresh);
       console.log(`Page ${page}: ${items.length} sessions so far`);
-      if (got.length < 50) break;
+      if (got.length < perPage) break;
       if (!fresh.length) throw new Error(`PodPlay repeated a page, so the export stopped at ${items.length} sessions. Please report this at github.com/mumumumu/pickleball-wrapped/issues`);
     }
 
     // 4. Keep what the Wrapped page needs. Leave out you, and invites never accepted.
     const now = Date.now();
+    const roles = { COACH: "coach", SERIES_SIGNUP: "series", GUEST: "guest" };
     const events = items
       .filter(e => !e.isCanceled && Date.parse(e.endTime) < now)
       .map(e => {
@@ -76,7 +79,7 @@
           if (!key || seen.has(key)) continue;
           seen.add(key);
           players.push({ id: key, name: nameOf(p.firstName, p.lastName, i.invitee?.fullName),
-            role: i.type === "COACH" ? "coach" : i.type === "SERIES_SIGNUP" ? "series" : i.type === "GUEST" ? "guest" : "player" });
+            role: roles[i.type] || "player" });
         }
         return { id: e.id, name: clean(e.name), kind: e.subtype || e.type, start: e.startTime, end: e.endTime,
           tz: pod.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -85,7 +88,7 @@
     if (!events.length) throw new Error("No past sessions found on this account.");
 
     const out = { format: "podplay-wrapped/1", venue: venue.displayName || location.hostname,
-      you: nameOf(me.firstName, me.lastName, ""), names: "short", exported: new Date().toISOString(), events };
+      you: nameOf(me.firstName, me.lastName, ""), exported: new Date().toISOString(), events };
     const blob = new Blob([JSON.stringify(out)], { type: "application/json" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "podplay-history.json" });
     document.body.append(a); a.click(); a.remove();
