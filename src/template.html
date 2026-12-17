@@ -266,8 +266,6 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 <style>
 #share{background:var(--deep)}
 #share .opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:20px}
-#share label.chk{display:inline-flex;align-items:center;gap:10px;font-weight:600;min-height:44px;cursor:pointer}
-#share input[type=checkbox]{width:22px;height:22px;accent-color:var(--ball)}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,20px);margin-top:26px}
 .cards figure{margin:0;display:flex;flex-direction:column;gap:10px}
 .cards canvas{width:100%;height:auto;aspect-ratio:9/16;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -279,7 +277,6 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
   <h2>Share your season.</h2>
   <p class="lede">Story-sized images, ready for Instagram or a group chat.</p>
   <div class="opts">
-   <label class="chk" for="showNames"><input type="checkbox" id="showNames" checked> Show other players' names</label>
    <button id="saveAll">Save all</button>
   </div>
   <div class="cards" id="cards"></div>
@@ -588,10 +585,10 @@ const CARDS=[
    c.fillStyle=K.ink;c.font=AF(900,110);c.fillText('My people.',80,300);
    c.fillStyle=K.coral;c.font=AF(900,300);c.fillText(stats.people,72,620);
    c.fillStyle=K.ink;c.font=IF(600,44);wrapText(c,stats.people===1?'player shared a session with me this year.':'players shared a session with me this year.',80,700,W-160,58);
-   const names=$('showNames').checked,top=stats.top,mx=top[0]?top[0][1]:1;
+   const top=stats.top,mx=top[0]?top[0][1]:1;
    top.forEach(([nmx,v],i)=>{const y=930+i*150;
      c.fillStyle=K.court;c.font=AF(900,56);c.fillText(i+1,80,y);
-     c.fillStyle=K.ink;c.font=AF(800,54);c.fillText(names?shorten(nmx):`Partner ${i+1}`,170,y);
+     c.fillStyle=K.ink;c.font=AF(800,54);c.fillText(shorten(nmx),170,y);
      const bw=(W-160-90-170)*v/mx;c.fillStyle=i?K.ball:K.coral;c.beginPath();c.roundRect(170,y+26,Math.max(bw,12),26,13);c.fill();
      c.fillStyle=K.ink;c.font=AF(900,54);const t=String(v);c.fillText(t,W-80-c.measureText(t).width,y);
      c.fillStyle='rgba(11,22,48,.12)';c.fillRect(80,y+80,W-160,2)});
@@ -604,7 +601,7 @@ const CARDS=[
    if(stats.topDay)rows.push([stats.topDay,'my day on court']);
    rows.push([stats.start,'my usual start time']);
    if(stats.home)rows.push([stats.home,'home court']);
-   if(stats.coach)rows.push([$('showNames').checked?shorten(stats.coach[0]):'My coach',`coached me ${stats.coach[1]} ${stats.coach[1]===1?'time':'times'}`]);
+   if(stats.coach)rows.push([shorten(stats.coach[0]),`coached me ${stats.coach[1]} ${stats.coach[1]===1?'time':'times'}`]);
    if(stats.bigN)rows.push([String(stats.bigN),stats.bigN===1?'other player at my biggest session':'other players at my biggest session']);
    rows.slice(0,6).forEach(([b,l],i)=>{const y=520+i*215;c.font=AF(900,fitFont(c,b,900,96,W-160));c.fillStyle=K.ball;c.fillText(b,80,y);c.font=IF(600,38);c.fillStyle='rgba(255,255,255,.85)';c.fillText(l,80,y+58)});
  }}
@@ -624,7 +621,7 @@ async function drawCards(){
     btn.addEventListener('click',()=>sendCards([cv],i));
     fig.append(cv,btn);box.append(fig);
   });
-  $('shareNote').textContent=$('showNames').checked&&stats.people?"These images show other players' first names and last initials. Untick the box to leave them out.":'';
+  $('shareNote').textContent=stats.people?"These images show other players' first names and last initials.":'';
 }
 const canShareFiles=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File([''],'x.png',{type:'image/png'})]})}catch(e){return false}})();
 const toFile=(cv,i)=>new Promise(r=>cv.toBlob(b=>r(new File([b],`pickleball-wrapped-${stats.year}-${i+1}.png`,{type:'image/png'})),'image/png'));
@@ -635,7 +632,6 @@ async function sendCards(canvases,start=0){
 }
 $('saveAll').textContent=canShareFiles?'Share all':'Save all';
 $('saveAll').addEventListener('click',()=>sendCards([...document.querySelectorAll('#cards canvas')]));
-$('showNames').addEventListener('change',drawCards);
 $('shareBtn').addEventListener('click',()=>$('share').scrollIntoView({behavior:'smooth'}));
 $('bm').addEventListener('click',e=>{e.preventDefault();$('bmHint').innerHTML="Drag the button to your bookmarks bar rather than clicking it here. Then click the bookmark on your club's PodPlay site."});
 

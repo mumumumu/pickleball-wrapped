@@ -16,7 +16,7 @@ A Wrapped-style year-in-review for pickleball players at clubs that book through
 The page works everything out in your browser: sessions, hours, months, your
 weekly streak, when and where you play, your path through the levels, your most
 frequent partners, coaches, private-court crew and season records. It also
-makes story-sized images to share, with or without other players' names.
+makes story-sized images to share.
 Nothing is uploaded anywhere.
 
 The script saves other players as first name plus last initial, the way
