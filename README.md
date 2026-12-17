@@ -3,6 +3,8 @@
 A Wrapped-style year-in-review for pickleball players at clubs that book through
 [PodPlay](https://podplay.app) (sites ending in `podplay.app`).
 
+**Live at https://dink.lmao.dev**
+
 1. Sign in on your club's PodPlay site in a desktop browser.
 2. Open the console and run [`src/extract.js`](src/extract.js). It saves
    `podplay-history.json` with your past sessions and who signed up for them.
