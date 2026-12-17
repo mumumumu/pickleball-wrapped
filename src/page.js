@@ -32,7 +32,7 @@ function littleTiles(s){
   const ms=[M.sessions&&[`${ordinal(M.sessions.n)} session`,M.sessions.e.when],M.hours&&[`${ordinal(M.hours.n)} hour`,M.hours.e.when],
     M.faces&&[`${ordinal(M.faces.n)} new face${M.faceName?` (${M.faceName})`:''}`,M.faces.e.when]].filter(Boolean);
   if(ms.length)tiles.push(['Milestones',ms[0][0],`On ${md(ms[0][1])}.`+(ms.length>1?` Then your ${andList(ms.slice(1).map(([w,l])=>`${w} on ${md(l)}`))}.`:'')]);
-  if(crew.length)tiles.push(['Your day-one crew',andList(crew.slice(0,3))+(crew.length>3?` and ${crew.length-3} more`:''),
+  if(crew.length)tiles.push(['Your day-one crew',(crew.length>3?`${crew.slice(0,3).join(', ')} and ${crew.length-3} more`:andList(crew)),
     `Played with you in ${MONTH[s.firstMonth-1]} and still there in ${MONTH[s.lastMonth-1]}.`,'names']);
   return tiles;
 }
