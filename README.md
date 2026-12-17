@@ -20,9 +20,6 @@ weekly streak, when and where you play, your path through the levels, your most
 frequent partners, coaches, private-court crew and season records. It also
 makes story-sized images to share. It uploads nothing.
 
-The script saves other players as first name plus last initial, the way
-PodPlay's own app shows them. It never saves full last names.
-
 ## Build
 
 ```

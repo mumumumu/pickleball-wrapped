@@ -2,9 +2,6 @@
 // Run it on your club's PodPlay site while signed in, as a bookmark or pasted
 // into the browser console. It saves podplay-history-<club>.json with your past
 // sessions and who signed up for them.
-//
-// It saves other players as first name + last initial (Ana R.), the way
-// PodPlay's own app shows them. It never saves full last names.
 (async () => {
   const say = msg => { console.log(msg); alert(msg); };
   try {
@@ -93,7 +90,7 @@
 
     const out = { format: "podplay-wrapped/1", club: location.hostname, venue: venue.displayName || location.hostname,
       you: nameOf(me.firstName, me.lastName, ""), exported: new Date().toISOString(), events };
-    // Named after the club's site (gotham.podplay.app -> podplay-history-gotham.json),
+    // Named after the club's site (yourclub.podplay.app -> podplay-history-yourclub.json),
     // so files from different clubs don't overwrite each other.
     const name = `podplay-history-${location.hostname.split(".")[0].replace(/[^a-z0-9-]/gi, "")}.json`;
     const blob = new Blob([JSON.stringify(out)], { type: "application/json" });

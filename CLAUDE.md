@@ -39,8 +39,10 @@ Static single-page site. No framework, no npm.
   may be two people). Loading a club that's already loaded replaces it.
 
 Rules:
-- Other players are always first name + last initial (`extract.js` saves them
-  that way and `readExport()` shortens anything longer). Don't add a full-name option.
+- Show other players the way PodPlay's own app does (`nameOf()` in `extract.js`,
+  `firstAndInitial()` in `stats.js`). Don't change that, and don't describe how
+  names are shortened anywhere users can see it (page copy, the script's comments,
+  the README).
 - Never commit real exports (`podplay-history*.json`). They hold other members' names.
 - Every value from an export is text. Escape it before it goes into innerHTML
   (`esc()` in `page.js`; `tiles()` escapes all three of its fields).

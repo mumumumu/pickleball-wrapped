@@ -327,8 +327,7 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 #how summary span{display:block;font-size:14px;color:rgba(11,22,48,.65)}
 #how summary::after{content:"";margin-left:auto;flex:none;width:12px;height:12px;border-right:3px solid var(--court);border-bottom:3px solid var(--court);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
 #how details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
-#how summary .less,#how details[open] summary .more{display:none}
-#how details[open] summary .less{display:block}
+#how details[open] summary .more{display:none}
 #how .open-body{padding:0 20px 20px}
 #how .open-body>p{margin:0;font-size:15px}
 .codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
@@ -346,8 +345,8 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
      <a id="bm" class="bm" href="/*BOOKMARKLET*/">Pickleball Wrapped</a>
      <span class="hint" id="bmHint">No bookmarks bar? Press <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on a Mac or <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on Windows.</span></div></li>
     <li><div><h3>Sign in at your club</h3><p>Open your club's PodPlay site and sign in as usual.</p></div></li>
-    <li><div><h3>Click the bookmark</h3><p>After a few seconds it saves a file named after your club, like <code>podplay-history-gotham.json</code>, and tells you how many sessions it found.</p></div></li>
-    <li><div><h3>Drop the file here</h3><p>Use the box, or Load your file at the top of the page.</p></div></li>
+    <li><div><h3>Click the bookmark</h3><p>After a few seconds it saves a file named after your club and tells you how many sessions it found.</p></div></li>
+    <li><div><h3>Drop the file here</h3><p>Use the box here, or the button at the top of the page.</p></div></li>
    </ol>
    <div class="dropcol">
     <label id="drop" for="file">
@@ -356,13 +355,13 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
      <span>or click to choose it</span>
      <small>Played at more than one PodPlay club? Run the bookmark on each club's site and drop all the files.</small>
     </label>
-    <p class="privacy">The bookmark only reads your own booking history, using the login you already have open, and saves it to your computer. Your file never leaves your browser here. Other players are saved as first name and last initial, the way PodPlay's own app shows them.</p>
+    <p class="privacy">The bookmark only reads your own booking history, using the login you already have open, and saves it to your computer. Your file never leaves your browser here.</p>
    </div>
   </div>
   <details>
-   <summary><div><b>Rather paste it into the console?</b><span class="more">Show the script and how to run it.</span><span class="less">Hide the script.</span></div></summary>
+   <summary><div><b>Rather paste it into the console?</b><span class="more">Show the script.</span></div></summary>
    <div class="open-body">
-    <p>The bookmark runs the script below. To run it yourself, open the browser console on your club's PodPlay site (<kbd>Cmd</kbd> <kbd>Option</kbd> <kbd>J</kbd> on a Mac, <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>J</kbd> on Windows, or <kbd>Cmd</kbd> <kbd>Option</kbd> <kbd>K</kbd> / <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>K</kbd> in Firefox), paste it and press <kbd>Enter</kbd>. If the browser warns you about pasting, type <kbd>allow pasting</kbd> and paste again.</p>
+    <p>This is the script the bookmark runs. Paste it into the browser console on your club's PodPlay site instead, if you'd rather.</p>
     <div class="codehead"><h3>The script</h3><button id="copy">Copy script</button></div>
     <pre id="code">/*SCRIPT*/</pre>
    </div>

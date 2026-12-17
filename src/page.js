@@ -214,7 +214,7 @@ async function drawCards(s){
     fig.append(cv,btn);
     return fig;
   }));
-  $('shareNote').textContent=s.people.length?"These images show other players' first names and last initials.":'';
+  $('shareNote').textContent=s.people.length?"These images show the names of people you played with.":'';
 }
 const toFile=cv=>new Promise(r=>cv.toBlob(b=>r(new File([b],cv.dataset.file,{type:'image/png'})),'image/png'));
 async function sendCards(canvases){
