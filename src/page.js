@@ -20,6 +20,23 @@ const headline=(s,{i,my})=>[
   s.streak>1?[s.streak,`weeks in a row, ${my} best streak`]:[s.weeks.length,`${word(s.weeks.length,'week')} on court`]
 ];
 const byline=s=>`${s.venue} · ${s.you}'s ${s.year}`;
+const slotName=x=>`${DOWF[x.dow]}s, ${clock(x.min)}`;
+// [label, big value, line] for each of the little things that has something to say.
+function littleTiles(s){
+  const {slots,daysInRow:r,holidays:hol,milestones:M,dayOneCrew:crew}=s,[top,tie]=slots,tiles=[['Your pickleball persona',...s.persona]];
+  if(top)tiles.push(['Your standing date',slotName(top),`${top.location?`At ${top.location}${s.multi?` (${top.club})`:''}, `:''}${plural(top.n,'time')}.`
+    +(tie?` Tied with ${slotName(tie)}${tie.location?` at ${tie.location}`:''}.`:'')]);
+  if(r.n>=3)tiles.push(['Most days in a row',`${r.n} days`,`${md(r.from)} to ${md(r.to)}.`]);
+  if(hol.length)tiles.push([hol.length===1?'Holiday hero':'Holiday hero',hol.length===1?hol[0].name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):plural(hol.length,'holiday'),
+    `You played on ${andList(hol.map(h=>h.name))}.`]);
+  const ms=[M.sessions&&[`${ordinal(M.sessions.n)} session`,M.sessions.e.when],M.hours&&[`${ordinal(M.hours.n)} hour`,M.hours.e.when],
+    M.faces&&[`${ordinal(M.faces.n)} new face${M.faceName?` (${M.faceName})`:''}`,M.faces.e.when]].filter(Boolean);
+  if(ms.length)tiles.push(['Milestones',ms[0][0],`On ${md(ms[0][1])}.`+(ms.length>1?` Then your ${andList(ms.slice(1).map(([w,l])=>`${w} on ${md(l)}`))}.`:'')]);
+  if(crew.length)tiles.push(['Your day-one crew',andList(crew.slice(0,3))+(crew.length>3?` and ${crew.length-3} more`:''),
+    `Played with you in ${MONTH[s.firstMonth-1]} and still there in ${MONTH[s.lastMonth-1]}.`,'names']);
+  return tiles;
+}
+const ordinal=n=>n+(n%100>10&&n%100<14?'th':{1:'st',2:'nd',3:'rd'}[n%10]||'th');
 const TYPE_NOUN={'Open play':['open play session'],'League':['league night'],'Clinics':['clinic'],'Court bookings':['court booking'],'Tournaments':['tournament'],'Other':['other session']};
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const TYPE_COLOR={'Open play':'var(--court)','League':'var(--coral)','Clinics':'var(--ball)','Court bookings':'var(--ink)','Tournaments':'#8a5cf6','Other':'#9aa3b5'};
@@ -112,6 +129,9 @@ const SECTIONS=[
  {id:'crewBox',show:s=>s.crew.length,paint(s){
    $('crP').textContent=`${plural(s.privN,'private booking')} this year. These players joined you there:`;
    $('crew').innerHTML=s.crew.slice(0,24).map(p=>`<span>${esc(p.name)}<b>${p.n}</b></span>`).join('');
+ }},
+ {id:'little',paint(s){
+   $('things').innerHTML=littleTiles(s).map(([h,b,p,cls])=>`<div><h3>${esc(h)}</h3><div class="big ${cls||''}">${esc(b)}</div><p>${esc(p)}</p></div>`).join('');
  }},
  {id:'records',paint(s){
    const {biggest:big,doubles:dbl,hours}=s,bigN=big.others.length,[usual,usualN]=s.usual;
@@ -209,6 +229,14 @@ const CARDS=[
      c.fillStyle=i?K.ball:K.coral;c.beginPath();c.roundRect(170,y+26,Math.max((W-2*M-260)*p.n/most,12),26,13);c.fill();
      c.fillStyle=K.ink;c.font=AF(900,54);right(c,p.n,y);
      c.fillStyle='rgba(11,22,48,.12)';c.fillRect(M,y+80,W-2*M,2);
+   });
+ }},
+ {key:'little',theme:{bg:K.coral,fg:K.ink,soft:'rgba(11,22,48,.7)'},draw(c,s){
+   c.fillStyle=K.ink;c.font=AF(900,104);c.fillText('The little things.',M,300);
+   littleTiles(s).slice(0,5).forEach(([h,b],i)=>{
+     const y=520+i*250;
+     c.font=IF(600,36);c.fillStyle='rgba(11,22,48,.75)';c.fillText(h.replace(/^Your /,'My '),M,y-100);
+     fitFont(c,b,900,88,W-2*M);c.fillStyle=K.ink;c.fillText(b,M,y);
    });
  }},
  {key:'habits',theme:{bg:K.deep,fg:'#fff',soft:'rgba(255,255,255,.7)'},draw(c,s){

@@ -269,6 +269,25 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 </section>
 
 <style>
+#little{background:var(--paper);color:var(--ink)}
+.things{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:30px}
+.things>div{background:#fff;border-radius:18px;padding:22px;box-shadow:0 1px 0 rgba(11,22,48,.08)}
+.things h3{font:600 14px Inter,sans-serif;color:rgba(11,22,48,.65);margin:0}
+.things .big{font-size:clamp(30px,4vw,40px);color:var(--court);margin-top:8px}
+.things p{font-size:15px;margin-top:8px}
+.things .big.names{font-size:clamp(22px,2.6vw,28px);line-height:1.2}
+.things>div:first-child{background:var(--court);color:#fff}
+.things>div:first-child h3{color:rgba(255,255,255,.75)}
+.things>div:first-child .big{color:var(--ball)}
+</style>
+<section id="little" class="band">
+ <div class="in">
+  <h2>The little things.</h2>
+  <div class="things" id="things"></div>
+ </div>
+</section>
+
+<style>
 #records{background:var(--ball);color:var(--ink)}
 .recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:30px}
 .recs>div{background:#fff;border-radius:18px;padding:22px}

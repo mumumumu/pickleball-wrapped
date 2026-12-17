@@ -3,7 +3,7 @@ const local=(iso,tz)=>{
   const f=fmtCache[tz]||(fmtCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}));
   const p={};for(const x of f.formatToParts(new Date(iso)))p[x.type]=x.value;
   const y=+p.year,m=+p.month,d=+p.day,h=+p.hour%24,day=Date.UTC(y,m-1,d)/864e5;
-  return {y,m,d,h,minuteOfDay:h*60+ +p.minute,daysAfterMonday:(day+3)%7,weekNumber:Math.floor((day+3)/7),key:`${y}-${m}-${d}`};
+  return {y,m,d,h,day,minuteOfDay:h*60+ +p.minute,daysAfterMonday:(day+3)%7,weekNumber:Math.floor((day+3)/7),key:`${y}-${m}-${d}`};
 };
 const firstAndInitial=n=>{const w=String(n).trim().split(/\s+/);if(w.length<2||/^[A-Z]\.$/.test(w[w.length-1]))return w.join(' ');return `${w[0]} ${w[1][0].toUpperCase()}.`};
 
@@ -31,6 +31,34 @@ const levelsOf=name=>{const n=name.replace(GOAL,'');return LEVELS.flatMap(([re,l
 // PodPlay's session types, as the page names them. Anything else counts as "Other".
 const TYPES=[['OPEN_PLAY','Open play'],['LEAGUE_NIGHT','League'],['ADULT_CLASS','Clinics'],['PRIVATE','Court bookings'],['BOOKING','Court bookings'],['TOURNAMENT','Tournaments']];
 const typeOf=kind=>(TYPES.find(([k])=>kind===k)||[,'Other'])[1];
+
+// US holidays (and a few fun days) for a year, keyed by "y-m-d" like when.key.
+function holidays(y){
+  const nth=(m,dow,n)=>{const first=new Date(Date.UTC(y,m-1,1)).getUTCDay();return 1+((dow-first+7)%7)+7*(n-1)};
+  const last=(m,dow)=>{const end=new Date(Date.UTC(y,m,0)),d=end.getUTCDate();return d-((end.getUTCDay()-dow+7)%7)};
+  const tg=nth(11,4,4);
+  return new Map([[[1,1],"New Year's Day"],[[1,nth(1,1,3)],'MLK Day'],[[2,14],"Valentine's Day"],[[2,nth(2,1,3)],"Presidents' Day"],
+    [[3,17],"St. Patrick's Day"],[[5,last(5,1)],'Memorial Day'],[[6,19],'Juneteenth'],[[7,4],'the Fourth of July'],[[9,nth(9,1,1)],'Labor Day'],
+    [[10,31],'Halloween'],[[11,11],'Veterans Day'],[[11,tg],'Thanksgiving'],[[11,tg+1],'Black Friday'],[[12,24],'Christmas Eve'],
+    [[12,25],'Christmas'],[[12,31],"New Year's Eve"]].map(([[m,d],name])=>[`${y}-${m}-${d}`,name]));
+}
+// The biggest round number reached, and the session it was reached in.
+const MILESTONES={sessions:[10,25,50,100,200,300,500],hours:[10,25,50,100,250,500],faces:[25,50,100,250,500,1000]};
+function milestone(ev,kind,step){
+  let total=0,hit=null;const marks=MILESTONES[kind];
+  for(const e of ev){const before=total;total+=step(e);const m=marks.filter(x=>before<x&&total>=x).pop();if(m)hit={n:m,e}}
+  return hit;
+}
+function persona(n,{types,wkend,mornings:early,evening}){
+  const share=t=>(types.find(x=>x.type===t)||{n:0}).n/n;
+  if(share('League')>=.3)return ['League Regular',`${Math.round(share('League')*100)}% of your sessions were league nights.`];
+  if(share('Clinics')>=.3)return ['Student of the Game',`${Math.round(share('Clinics')*100)}% of your sessions were clinics.`];
+  if(early/n>=.5)return ['Dawn Patrol',`${Math.round(early/n*100)}% of your sessions started before 10 AM.`];
+  if(evening/n>=.5)return ['Night Owl',`${Math.round(evening/n*100)}% of your sessions started at 5 PM or later.`];
+  if(wkend/n>=.6)return ['Weekend Warrior',`${Math.round(wkend/n*100)}% of your sessions were on a weekend.`];
+  if(early/n>=.2&&evening/n>=.2)return ['Round-the-Clock',`${early} sessions before 10 AM and ${evening} at 5 PM or later.`];
+  return ['All-Rounder','No one day, time or kind of session stood out.'];
+}
 
 class BadFile extends Error{}
 
@@ -86,7 +114,7 @@ function compute(file,year,club){
   const priv=ev.filter(e=>/PRIVATE|BOOKING/.test(e.kind));
   const biggest=ev.reduce((a,e)=>e.others.length>a.others.length?e:a);
 
-  return {venue,club:club||'',clubs,multi,you:file.you,sample:file.sample,total:file.events.length,year,n,first,last,
+  return withPersona({venue,club:club||'',clubs,multi,you:file.you,sample:file.sample,total:file.events.length,year,n,first,last,
     hours:Math.round(ev.reduce((a,e)=>a+e.hrs,0)),days:perDay.length,
     weeks,best,streak:best[1]-best[0]+1,span:weeks[weeks.length-1]-weeks[0]+1,
     months,topMonth:months.reduce((a,x)=>x[1]>a[1]?x:a),
@@ -99,5 +127,30 @@ function compute(file,year,club){
     privN:priv.length,crew:roster(priv,e=>e.others),
     types:[...group(ev,e=>typeOf(e.kind))].map(([type,a])=>({type,n:a.length,names:tally(a,e=>e.name)})).sort((a,b)=>b.n-a.n),
     biggest,doubles:perDay.filter(a=>a.length>1).map(a=>a[0].when),
-    usual:tally(ev,e=>Math.round(e.hrs*2)/2)[0]};
+    usual:tally(ev,e=>Math.round(e.hrs*2)/2)[0],
+    ...littleThings(ev)});
 }
+function littleThings(ev){
+  const n=ev.length,days=[...new Set(ev.map(e=>e.when.day))].sort((a,b)=>a-b),byDay=new Map(ev.map(e=>[e.when.day,e.when]));
+  let run=[days[0],days[0]],start=days[0];
+  for(let i=1;i<days.length;i++){if(days[i]!==days[i-1]+1)start=days[i];if(days[i]-start>run[1]-run[0])run=[start,days[i]]}
+  const slots=tally(ev,e=>[e.when.daysAfterMonday,e.when.minuteOfDay,e.location||'',e.club].join('|'))
+    .map(([k,c])=>{const [dow,min,location,club]=k.split('|');return {dow:+dow,min:+min,location,club,n:c}});
+  const hol=holidays(ev[0].when.y),seenHol=new Map();for(const e of ev)if(hol.has(e.when.key)&&!seenHol.has(e.when.key))seenHol.set(e.when.key,{name:hol.get(e.when.key),when:e.when});
+  const met=new Set(),faces=milestone(ev,'faces',e=>{let k=0;for(const p of e.others)if(!met.has(p.id)){met.add(p.id);k++}return k});
+  // Who you met in your first two months of the year and still played with in your last.
+  const first=ev[0].when.m,last=ev[n-1].when.m,dayOneCrew=[];
+  if(last-first>=3){
+    const early=new Map();for(const e of ev)if(e.when.m<=first+1)for(const p of e.others)if(!early.has(p.id))early.set(p.id,p.name);
+    const late=new Set(ev.filter(e=>e.when.m===last).flatMap(e=>e.others.map(p=>p.id)));
+    for(const [id,name] of early)if(late.has(id))dayOneCrew.push(name);
+  }
+  return {
+    daysInRow:{n:run[1]-run[0]+1,from:byDay.get(run[0]),to:byDay.get(run[1])},
+    slots:slots.filter(x=>x.n>=3&&x.n===slots[0].n),
+    holidays:[...seenHol.values()],
+    milestones:{sessions:milestone(ev,'sessions',()=>1),hours:milestone(ev,'hours',e=>e.hrs),faces,
+      faceName:faces&&(()=>{const m=new Set();let k=0;for(const e of ev)for(const p of e.others)if(!m.has(p.id)){m.add(p.id);if(++k===faces.n)return p.name}})()},
+    dayOneCrew,firstMonth:first,lastMonth:last,mornings:ev.filter(e=>e.when.h<10).length};
+}
+function withPersona(s){s.persona=persona(s.n,s);return s}

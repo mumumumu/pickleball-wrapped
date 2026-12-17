@@ -25,6 +25,9 @@ Static single-page site. No framework, no npm.
 - Session types (`types` in `stats`) come from each session's `kind`, PodPlay's
   subtype: `TYPES` in `stats.js` names them. Private bookings are saved as
   "Court booking", since PodPlay names them after whoever booked them.
+- "The little things" (persona, standing date, days in a row, holidays,
+  milestones, day-one crew) come from `littleThings()` and `persona()` in
+  `stats.js`; `littleTiles()` in `page.js` turns them into tiles and the card.
 - `src/sample.json`: a made-up sample season, with no real people. Keep it that way.
 - The bookmarklet is `extract.js` with whole-line comments and indentation
   stripped, URL-encoded by `build.py`. So `extract.js` must not rely on
