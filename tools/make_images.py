@@ -10,16 +10,17 @@ root = pathlib.Path(__file__).resolve().parent.parent
 src = root / "src"
 tpl = (src / "template.html").read_text()
 court = re.search(r'(<svg viewBox="0 0 520 330".*?</svg>)', tpl, re.S).group(1)
+palette = re.search(r":root\{.*?\}", tpl).group(0)
 fav = (src / "favicon.svg").read_text()
 
 OG = f"""<!DOCTYPE html><html><head>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@600&display=block" rel="stylesheet">
 <style>
-:root{{--turf:#2f7d4f;--ball:#dcf23c}}
-body{{margin:0;width:1200px;height:630px;background:#1747a6;color:#fff;font-family:Inter,sans-serif;display:grid;grid-template-columns:520px 1fr;align-items:center;gap:56px;padding:0 64px;box-sizing:border-box;overflow:hidden}}
+{palette}
+body{{margin:0;width:1200px;height:630px;background:var(--court);color:#fff;font-family:Inter,sans-serif;display:grid;grid-template-columns:520px 1fr;align-items:center;gap:56px;padding:0 64px;box-sizing:border-box;overflow:hidden}}
 h1{{font:900 92px/1 Archivo,sans-serif;margin:0;letter-spacing:-.01em}} h1 b{{color:var(--ball);display:block}}
 p{{font-size:30px;line-height:1.35;margin:24px 0 0;opacity:.92}} .u{{font:800 30px Archivo,sans-serif;color:var(--ball);margin-top:34px}}
-svg{{width:100%;filter:drop-shadow(0 18px 30px rgba(0,0,0,.3))}} .ballspin{{}}
+svg{{width:100%;filter:drop-shadow(0 18px 30px rgba(0,0,0,.3))}}
 </style></head><body>
 <div><h1>Pickleball <b>Wrapped</b></h1><p>Your year on court: sessions, streaks and the people you played with.</p><div class="u">dink.lmao.dev</div></div>
 {court}</body></html>"""
