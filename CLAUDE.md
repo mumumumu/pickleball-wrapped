@@ -26,7 +26,7 @@ Static single-page site. No framework, no npm.
   subtype: `TYPES` in `stats.js` names them. Private bookings are saved as
   "Court booking", since PodPlay names them after whoever booked them.
 - "The little things" (persona, standing date, days in a row, holidays,
-  milestones, day-one crew) come from `littleThings()` and `persona()` in
+  milestones: first session, top three, latest session; day-one crew) come from `littleThings()` and `persona()` in
   `stats.js`; `littleTiles()` in `page.js` turns them into tiles. The "How I played" card
   mixes the best of them with session types, home club and coach.
 - Phones: the "On your phone?" box (narrow or touch screens) copies `phoneLoader()`
