@@ -337,3 +337,9 @@ const asList=v=>v==null?[]:Array.isArray(v)?v:[v];
 const opens=raws=>{try{if(!raws.length)return false;use(raws.map(toPart),false);return true}catch(e){return false}};
 const stored=()=>{try{return asList(JSON.parse(localStorage.getItem(SAVED)))}catch(e){return []}};
 if(!opens(asList(parsed('embedded')))&&!opens(stored()))use([toPart(parsed('sample'))],true);
+
+$('sendLink').addEventListener('click',async e=>{
+  const url='https://dink.lmao.dev/',b=e.currentTarget;
+  try{if(navigator.share){await navigator.share({title:'Pickleball Wrapped',url});return}}catch(err){if(err.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(err){b.textContent=url}
+});
