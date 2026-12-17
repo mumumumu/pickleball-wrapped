@@ -43,11 +43,17 @@
     "expand=items._links.invitations", "expand=items._links.invitations.items._links.inviteeProfile",
     "startTime=1970-01-01T00:00:00.000Z", "endTime=" + end, "sort=-startTime", "ipp=50"].join("&");
   const items = [];
-  for (let page = 1; page < 100; page++) {
-    const r = await api(`/events?${q}&page=${page}`);
-    items.push(...(r.items || []));
+  // Keep paging until PodPlay returns a short page. Stop early only if a page
+  // brings nothing new, so a server that ignores `page` can't loop forever.
+  const ids = new Set();
+  for (let page = 1; ; page++) {
+    const got = (await api(`/events?${q}&page=${page}`)).items || [];
+    const fresh = got.filter(e => !ids.has(e.id));
+    fresh.forEach(e => ids.add(e.id));
+    items.push(...fresh);
     console.log(`Page ${page}: ${items.length} sessions so far`);
-    if (!r.items || r.items.length < 50) break;
+    if (got.length < 50) break;
+    if (!fresh.length) throw new Error(`Page ${page} repeated earlier sessions, so the export stopped at ${items.length}. Please report this.`);
   }
 
   // 4. Keep what the Wrapped page needs. Leave out you, and invites never accepted.
