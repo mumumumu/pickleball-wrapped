@@ -141,11 +141,21 @@ function wrapText(c,text,x,y,maxW,lh){
 }
 const FONT_STEP=4,SMALLEST_FONT=44;
 function fitFont(c,text,weight,size,maxW){for(;;size-=FONT_STEP){c.font=AF(weight,size);if(c.measureText(text).width<=maxW||size<=SMALLEST_FONT)return}}
+// A ball seen from the front: one hole in the middle, a ring of 6 around it and a
+// ring of 12 near the edge, squashed toward the rim so it reads as a sphere.
+const BALL_HOLES=[[0,0],...[0,1,2,3,4,5].map(i=>[.44,i*Math.PI/3+Math.PI/6]),...Array.from({length:12},(_,i)=>[.8,i*Math.PI/6])];
 function drawBall(c,x,y,r){
-  c.save();c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x+r*.15,y+r*1.08,r*.9,r*.22,0,0,7);c.fill();
-  const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#f2ff8a');g.addColorStop(1,'#b9d40f');
-  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#93a80a';
-  for(const [dx,dy] of [[-.4,-.35],[.1,-.55],[.5,-.1],[0,0],[-.45,.3],[.15,.55],[.55,.4],[-.1,-.15]]){c.beginPath();c.arc(x+dx*r,y+dy*r,r*.11,0,7);c.fill()}
+  c.save();
+  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+r*1.12,r*.85,r*.16,0,0,7);c.fill();
+  const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#f4ff96');g.addColorStop(1,'#b5cf0c');
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+  c.beginPath();c.arc(x,y,r,0,7);c.clip();
+  for(const [d,a] of BALL_HOLES){
+    const hx=x+Math.cos(a)*d*r,hy=y+Math.sin(a)*d*r,squash=Math.sqrt(1-d*d),hr=r*.085;
+    c.fillStyle='#8fa50b';c.beginPath();c.ellipse(hx,hy,hr*squash,hr,a,0,7);c.fill();
+  }
+  const rim=c.createRadialGradient(x,y,r*.7,x,y,r);rim.addColorStop(0,'rgba(0,0,0,0)');rim.addColorStop(1,'rgba(60,70,0,.25)');
+  c.fillStyle=rim;c.fillRect(x-r,y-r,2*r,2*r);
   c.restore();
 }
 function right(c,text,y){c.textAlign='right';c.fillText(text,W-M,y);c.textAlign='left'}
