@@ -41,7 +41,7 @@ const biggestLabel=(n,{my})=>`${word(n,'other player')} at ${my} biggest session
 
 const SECTIONS=[
  {id:'who',paint(s){
-   $('who').innerHTML=s.sample?`Sample season<small>Made-up players and sessions. Load your file to see yours.</small>`
+   $('who').innerHTML=s.sample?`Sample season<small>Made-up players and sessions.</small>`
      :`${esc(s.you)}'s ${s.year} at ${esc(s.venue)}<small>${plural(s.total,'session')} in your ${word(parts.length,'file')}</small>`;
  }},
  {id:'hero',paint(s){
@@ -286,7 +286,7 @@ function render(){
   $('year').innerHTML=years.map(y=>`<option${y===year?' selected':''}>${y}</option>`).join('');
   $('chips').hidden=file.sample;
   $('chips').innerHTML=file.sample?'':parts.map((p,i)=>`<span>${esc(p.part.venue)} <b>${p.part.events.length}</b><button data-i="${i}" aria-label="Remove ${esc(p.part.venue)}">×</button></span>`).join('');
-  $('fileLabel').textContent=file.sample?'Load your file':'Add another club';
+  $('howBtn').textContent=file.sample?'Make your own':'Add another club';$('howBtn').classList.toggle('ghost',!file.sample);$('nudge').hidden=!file.sample;
   for(const sec of SECTIONS){const on=!sec.show||!!sec.show(s);$(sec.id).hidden=!on;if(on)sec.paint(s)}
   document.title=s.sample?'Pickleball Wrapped':`${s.you}'s ${year} · Pickleball Wrapped`;
   drawCards(s);
@@ -322,8 +322,7 @@ $('chips').addEventListener('click',e=>{
   const rest=parts.filter((_,j)=>j!==+i);
   if(rest.length){use(rest,false);save()}else{try{localStorage.removeItem(SAVED)}catch(e){}use([toPart(parsed('sample'))],true)}
 });
-$('howBtn').addEventListener('click',()=>$('how').scrollIntoView({behavior:'smooth'}));
-$('shareBtn').addEventListener('click',()=>$('share').scrollIntoView({behavior:'smooth'}));
+document.querySelectorAll('.toHow').forEach(b=>b.addEventListener('click',()=>$('how').scrollIntoView({behavior:'smooth'})));
 $('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}
   catch(e){const r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected: press Ctrl+C or Cmd+C'}

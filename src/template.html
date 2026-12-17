@@ -55,12 +55,10 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 </style>
 <div id="bar">
  <div class="in">
-  <div class="who" id="who">Sample season<small>Made-up players and sessions. Load your file to see yours.</small></div>
-  <label class="btn" for="file"><span id="fileLabel">Load your file</span><input id="file" type="file" accept=".json,application/json" multiple hidden></label>
+  <div class="who" id="who">Sample season<small>Made-up players and sessions.</small></div>
   <select id="club" aria-label="Club" hidden></select>
   <select id="year" aria-label="Year" hidden></select>
-  <button class="ghost" id="shareBtn">Share images</button>
-  <button class="ghost" id="howBtn">How to get your file</button>
+  <button id="howBtn" class="toHow">Make your own</button>
  </div>
  <div class="in chips" id="chips" hidden></div>
 </div>
@@ -106,6 +104,18 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
   </svg>
  </div>
 </section>
+<style>
+#nudge{background:var(--deep);padding-block:22px}
+#nudge .in{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+#nudge p{margin:0;font-size:18px;font-weight:600}
+#nudge p span{opacity:.75;font-weight:400}
+</style>
+<div id="nudge" class="band">
+ <div class="in">
+  <p>That's a made-up season. <span>Yours takes a couple of minutes.</span></p>
+  <button class="toHow">Make your own →</button>
+ </div>
+</div>
 
 <style>
 #months{background:var(--ball);color:var(--ink)}
@@ -393,9 +403,10 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
      <span class="hint" id="bmHint">No bookmarks bar? Press <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on a Mac or <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd> on Windows.</span></div></li>
     <li><div><h3>Sign in at your club</h3><p>Open your club's PodPlay site and sign in as usual.</p></div></li>
     <li><div><h3>Click the bookmark</h3><p>After a few seconds it saves a file named after your club and tells you how many sessions it found.</p></div></li>
-    <li><div><h3>Drop the file here</h3><p>Use the box here, or the button at the top of the page.</p></div></li>
+    <li><div><h3>Drop the file here</h3><p>Drop it in the box, or anywhere on this page.</p></div></li>
    </ol>
    <div class="dropcol">
+    <input id="file" type="file" accept=".json,application/json" multiple hidden>
     <label id="drop" for="file">
      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 6H14a4 4 0 0 0-4 4v28a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4V16z"/><path d="M28 6v10h10"/><path d="M24 34V22m-6 6 6-6 6 6"/></svg>
      <strong>Drop your file here</strong>
