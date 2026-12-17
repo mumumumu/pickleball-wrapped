@@ -345,7 +345,13 @@ $('sendLink').addEventListener('click',async e=>{
 });
 
 if(new URLSearchParams(location.search).has('phone'))$('mobile').hidden=false;
+// Phone browsers choke on long bookmark addresses, so the phone bookmark is a short
+// loader that runs the same extract.js this site serves.
+function phoneLoader(){
+  const site=location.protocol.startsWith('http')?location.origin:'https://dink.lmao.dev';
+  return `javascript:(()=>{const s=document.createElement('script');s.src='${site}/extract.js?'+Date.now();s.onerror=()=>alert('Pickleball Wrapped could not load. Check your connection and try again.');document.body.append(s)})()`;
+}
 $('copyScript').addEventListener('click',async e=>{
   const b=e.currentTarget;
-  try{await navigator.clipboard.writeText($('bm').getAttribute('href'));b.textContent='Copied. Now step 2.'}catch(err){b.textContent="Couldn't copy. Try again."}
+  try{await navigator.clipboard.writeText(phoneLoader());b.textContent='Copied. Now step 2.'}catch(err){b.textContent="Couldn't copy. Try again."}
 });
