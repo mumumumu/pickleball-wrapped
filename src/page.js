@@ -344,7 +344,6 @@ $('sendLink').addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(err){b.textContent=url}
 });
 
-if(new URLSearchParams(location.search).has('phone'))$('mobile').hidden=false;
 // Phone browsers choke on long bookmark addresses, so the phone bookmark is a short
 // loader that runs the same extract.js this site serves.
 function phoneLoader(){

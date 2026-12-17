@@ -6,7 +6,8 @@ A Wrapped-style year-in-review for pickleball players at clubs that book through
 **Live at https://dink.lmao.dev**
 
 1. On a computer, drag the **Pickleball Wrapped** button from the site to your
-   bookmarks bar.
+   bookmarks bar. On a phone, the site has a button that copies a short bookmark
+   address, with steps for saving it.
 2. Sign in on your club's PodPlay site and click the bookmark. It saves
    `podplay-history-<club>.json` with your past sessions and who signed up for them.
    (Or paste [`src/extract.js`](src/extract.js) into the browser console. The
