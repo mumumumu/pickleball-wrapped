@@ -343,3 +343,9 @@ $('sendLink').addEventListener('click',async e=>{
   try{if(navigator.share){await navigator.share({title:'Pickleball Wrapped',url});return}}catch(err){if(err.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(err){b.textContent=url}
 });
+
+if(new URLSearchParams(location.search).has('phone'))$('mobile').hidden=false;
+$('copyScript').addEventListener('click',async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText($('bm').getAttribute('href'));b.textContent='Copied. Now step 2.'}catch(err){b.textContent="Couldn't copy. Try again."}
+});
