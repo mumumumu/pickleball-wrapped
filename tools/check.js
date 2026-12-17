@@ -17,7 +17,7 @@ for (const file of files) {
     assert.equal(sum(s.types.map(t => t.n)), s.n);
     assert(s.daysInRow.n >= 1 && s.daysInRow.n <= s.days);
     assert(s.persona[0] && s.persona[1]);
-    for (const m of Object.values(s.milestones)) if (m && m.n) assert(m.e.when.y === year);
+    assert(s.milestones.length <= 5 && s.milestones.every((m, i, a) => m.e.when.y === year && (!i || a[i - 1].e.t <= m.e.t)), 'milestones: this year, in date order');
     assert(s.people.every(p => /^\S+( \S\.)?$/.test(p.name)), 'names are first name + last initial');
     JSON.stringify(s);
   }

@@ -42,12 +42,35 @@ function holidays(y){
     [[10,31],'Halloween'],[[11,11],'Veterans Day'],[[11,tg],'Thanksgiving'],[[11,tg+1],'Black Friday'],[[12,24],'Christmas Eve'],
     [[12,25],'Christmas'],[[12,31],"New Year's Eve"]].map(([[m,d],name])=>[`${y}-${m}-${d}`,name]));
 }
-// The biggest round number reached, and the session it was reached in.
+// The biggest round number reached for a running total, and the session it was reached in.
 const MILESTONES={sessions:[10,25,50,100,200,300,500],hours:[10,25,50,100,250,500],faces:[25,50,100,250,500,1000]};
-function milestone(ev,kind,step){
+function roundNumber(ev,kind,step){
   let total=0,hit=null;const marks=MILESTONES[kind];
   for(const e of ev){const before=total;total+=step(e);const m=marks.filter(x=>before<x&&total>=x).pop();if(m)hit={n:m,e}}
   return hit;
+}
+// The first session where a running total reaches a value.
+function reach(ev,step,value){let total=0;for(const e of ev){total+=step(e);if(total>=value)return e}return null}
+const ord=n=>n+(n%100>10&&n%100<14?'th':{1:'st',2:'nd',3:'rd'}[n%10]||'th');
+// Every milestone of the year as {e, label, rank}; the page shows the highest ranked, in date order.
+function milestonesOf(ev){
+  const out=[],add=(e,label,rank)=>e&&out.push({e,label,rank});
+  const firstOf=re=>ev.find(e=>re.test(e.kind));
+  add(firstOf(/ADULT_CLASS/),'First clinic',2);
+  add(firstOf(/LEAGUE_NIGHT/),'First league night',3);
+  add(firstOf(/PRIVATE|BOOKING/),'First court booking',2);
+  const perDay=new Map();add(ev.find(e=>{const k=e.when.key;perDay.set(k,(perDay.get(k)||0)+1);return perDay.get(k)===2}),'First doubleheader',2);
+  add(reach(ev,e=>e.hrs,24),'A full day of pickleball',4);
+  add(reach(ev,e=>e.hrs,168),'A full week of pickleball',5);
+  const sess=roundNumber(ev,'sessions',()=>1);sess&&add(sess.e,`${ord(sess.n)} session`,4);
+  const hrs=roundNumber(ev,'hours',e=>e.hrs);hrs&&hrs.n!==24&&add(hrs.e,`${ord(hrs.n)} hour on court`,3);
+  const met=new Set(),firstMet=[];
+  for(const e of ev)for(const p of e.others)if(!met.has(p.id)){met.add(p.id);firstMet.push([p.name,e])}
+  const faces=MILESTONES.faces.filter(x=>x<=firstMet.length).pop();faces&&add(firstMet[faces-1][1],`${ord(faces)} new face (${firstMet[faces-1][0].replace(/ /g,'\u00a0')})`,3);
+  const together=new Map();
+  for(const e of ev){for(const p of e.others){const k=(together.get(p.id)||0)+1;together.set(p.id,k);if(k===10&&!out.some(m=>m.tenth)){out.push({e,label:`10th session with ${p.name.replace(/ /g,'\u00a0')}`,rank:4,tenth:true})}}}
+  const clubs=new Set();for(const e of ev){if(!clubs.has(e.club)&&clubs.size)add(e,`First session at ${e.club}`,3);clubs.add(e.club)}
+  return out;
 }
 function persona(n,{types,wkend,mornings:early,evening}){
   const share=t=>(types.find(x=>x.type===t)||{n:0}).n/n;
@@ -137,7 +160,6 @@ function littleThings(ev){
   const slots=tally(ev,e=>[e.when.daysAfterMonday,e.when.minuteOfDay,e.location||'',e.club].join('|'))
     .map(([k,c])=>{const [dow,min,location,club]=k.split('|');return {dow:+dow,min:+min,location,club,n:c}});
   const hol=holidays(ev[0].when.y),seenHol=new Map();for(const e of ev)if(hol.has(e.when.key)&&!seenHol.has(e.when.key))seenHol.set(e.when.key,{name:hol.get(e.when.key),when:e.when});
-  const met=new Set(),faces=milestone(ev,'faces',e=>{let k=0;for(const p of e.others)if(!met.has(p.id)){met.add(p.id);k++}return k});
   // Who you met in your first two months of the year and still played with in your last.
   const first=ev[0].when.m,last=ev[n-1].when.m,dayOneCrew=[];
   if(last-first>=3){
@@ -149,8 +171,9 @@ function littleThings(ev){
     daysInRow:{n:run[1]-run[0]+1,from:byDay.get(run[0]),to:byDay.get(run[1])},
     slots:slots.filter(x=>x.n>=3&&x.n===slots[0].n),
     holidays:[...seenHol.values()],
-    milestones:{sessions:milestone(ev,'sessions',()=>1),hours:milestone(ev,'hours',e=>e.hrs),faces,
-      faceName:faces&&(()=>{const m=new Set();let k=0;for(const e of ev)for(const p of e.others)if(!m.has(p.id)){m.add(p.id);if(++k===faces.n)return p.name}})()},
+    milestones:milestonesOf(ev).sort((a,b)=>b.rank-a.rank||a.e.t-b.e.t).slice(0,5).sort((a,b)=>a.e.t-b.e.t),
+    // Months from the first to the last, and whether every one in between had a session.
+    monthsPlayed:new Set(ev.map(e=>e.when.m)).size,noMonthOff:new Set(ev.map(e=>e.when.m)).size===last-first+1,
     dayOneCrew,firstMonth:first,lastMonth:last,mornings:ev.filter(e=>e.when.h<10).length};
 }
 function withPersona(s){s.persona=persona(s.n,s);return s}

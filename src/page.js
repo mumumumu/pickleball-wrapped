@@ -23,20 +23,17 @@ const byline=s=>`${s.venue} · ${s.you}'s ${s.year}`;
 const slotName=x=>`${DOWF[x.dow]}s, ${clock(x.min)}`;
 // [label, big value, line] for each of the little things that has something to say.
 function littleTiles(s){
-  const {slots,daysInRow:r,holidays:hol,milestones:M,dayOneCrew:crew}=s,[top,tie]=slots,tiles=[['Your pickleball persona',...s.persona]];
+  const {slots,daysInRow:r,holidays:hol,dayOneCrew:crew}=s,[top,tie]=slots,tiles=[['Your pickleball persona',...s.persona]];
   if(top)tiles.push(['Your standing date',slotName(top),`${top.location?`At ${top.location}${s.multi?` (${top.club})`:''}, `:''}${plural(top.n,'time')}.`
     +(tie?` Tied with ${slotName(tie)}${tie.location?` at ${tie.location}`:''}.`:'')]);
   if(r.n>=3)tiles.push(['Most days in a row',`${r.n} days`,`${md(r.from)} to ${md(r.to)}.`]);
   if(hol.length)tiles.push([hol.length===1?'Holiday hero':'Holiday hero',hol.length===1?hol[0].name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):plural(hol.length,'holiday'),
     `You played on ${andList(hol.map(h=>h.name))}.`]);
-  const ms=[M.sessions&&[`${ordinal(M.sessions.n)} session`,M.sessions.e.when],M.hours&&[`${ordinal(M.hours.n)} hour`,M.hours.e.when],
-    M.faces&&[`${ordinal(M.faces.n)} new face${M.faceName?` (${M.faceName})`:''}`,M.faces.e.when]].filter(Boolean);
-  if(ms.length)tiles.push(['Milestones',ms[0][0],`On ${md(ms[0][1])}.`+(ms.length>1?` Then your ${andList(ms.slice(1).map(([w,l])=>`${w} on ${md(l)}`))}.`:'')]);
+  if(s.noMonthOff&&s.monthsPlayed>=4)tiles.push(['No month off',`${s.monthsPlayed} months`,`You played every month from ${MONTH[s.firstMonth-1]} to ${MONTH[s.lastMonth-1]}.`]);
   if(crew.length)tiles.push(['Your day-one crew',(crew.length>3?`${crew.slice(0,3).join(', ')} and ${crew.length-3} more`:andList(crew)),
     `Played with you in ${MONTH[s.firstMonth-1]} and still there in ${MONTH[s.lastMonth-1]}.`,'names']);
   return tiles;
 }
-const ordinal=n=>n+(n%100>10&&n%100<14?'th':{1:'st',2:'nd',3:'rd'}[n%10]||'th');
 const TYPE_NOUN={'Open play':['open play session'],'League':['league night'],'Clinics':['clinic'],'Court bookings':['court booking'],'Tournaments':['tournament'],'Other':['other session']};
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const TYPE_COLOR={'Open play':'var(--court)','League':'var(--coral)','Clinics':'var(--ball)','Court bookings':'var(--ink)','Tournaments':'#8a5cf6','Other':'#9aa3b5'};
@@ -131,7 +128,8 @@ const SECTIONS=[
    $('crew').innerHTML=s.crew.slice(0,24).map(p=>`<span>${esc(p.name)}<b>${p.n}</b></span>`).join('');
  }},
  {id:'little',paint(s){
-   $('things').innerHTML=littleTiles(s).map(([h,b,p,cls])=>`<div><h3>${esc(h)}</h3><div class="big ${cls||''}">${esc(b)}</div><p>${esc(p)}</p></div>`).join('');
+   $('things').innerHTML=littleTiles(s).map(([h,b,p,cls])=>`<div><h3>${esc(h)}</h3><div class="big ${cls||''}">${esc(b)}</div><p>${esc(p)}</p></div>`).join('')
+     +(s.milestones.length>1?`<div class="timeline"><h3>Milestones</h3><ol>${s.milestones.map(m=>`<li><time>${md(m.e.when)}</time><span>${esc(m.label)}</span></li>`).join('')}</ol></div>`:'');
  }},
  {id:'records',paint(s){
    const {biggest:big,doubles:dbl,hours}=s,bigN=big.others.length,[usual,usualN]=s.usual;
@@ -233,7 +231,7 @@ const CARDS=[
  }},
  {key:'little',theme:{bg:K.coral,fg:K.ink,soft:'rgba(11,22,48,.7)'},draw(c,s){
    c.fillStyle=K.ink;c.font=AF(900,104);c.fillText('The little things.',M,300);
-   littleTiles(s).slice(0,5).forEach(([h,b],i)=>{
+   littleTiles(s).filter(t=>t[3]!=='names').slice(0,5).forEach(([h,b],i)=>{
      const y=520+i*250;
      c.font=IF(600,36);c.fillStyle='rgba(11,22,48,.75)';c.fillText(h.replace(/^Your /,'My '),M,y-100);
      fitFont(c,b,900,88,W-2*M);c.fillStyle=K.ink;c.fillText(b,M,y);
@@ -243,13 +241,11 @@ const CARDS=[
    const [coach]=s.coaches,bigN=s.biggest.others.length;
    c.fillStyle='#fff';c.font=AF(900,110);c.fillText('How I played.',M,300);
    [
-     [String(s.wkend),word(s.wkend,'weekend session')],
-     s.types.length>1&&[String(s.types[0].n),`${s.types[0].type.toLowerCase()} ${word(s.types[0].n,'session')}`],
-     s.topDays.length===1&&[DOWF[s.topDays[0]],'my day on court'],
-     [clock(s.starts[0][0]),'my usual start time'],
+     ...s.types.slice(0,2).map(t=>[String(t.n),plural(t.n,...(TYPE_NOUN[t.type]||TYPE_NOUN.Other)).replace(/^\d+ /,'')]),
      s.multi?[s.clubs[0][0],'my home club']:s.locs.length&&[s.locs[0][0],'home court'],
      coach&&[coach.name,`coached me ${plural(coach.n,'time')}`],
-     bigN&&[String(bigN),biggestLabel(bigN,ME)]
+     bigN&&[String(bigN),biggestLabel(bigN,ME)],
+     s.doubles.length&&[String(s.doubles.length),word(s.doubles.length,'doubleheader day')]
    ].filter(Boolean).slice(0,6).forEach(([b,l],i)=>row(c,b,l,520+i*215,K.ball,'rgba(255,255,255,.85)'));
  }}
 ];
