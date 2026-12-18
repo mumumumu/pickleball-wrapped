@@ -349,6 +349,15 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 .phone>p b{display:block;font:800 18px/1.3 Archivo,sans-serif}
 .phone button{background:var(--ink);color:#fff}
 @media (max-width:760px),(pointer:coarse){.phone{display:flex}}
+.desktoggle{display:none}
+@media (max-width:760px),(pointer:coarse){
+ .desktoggle{display:flex;width:100%;justify-content:space-between;align-items:center;background:#fff;color:var(--ink);border-radius:16px;padding:16px 20px;font-size:16px;box-shadow:0 1px 0 rgba(11,22,48,.08)}
+ .desktoggle::after{content:"+";font-size:22px;line-height:1}
+ .deskwrap.open .desktoggle{margin-bottom:12px}
+ .deskwrap.open .desktoggle::after{content:"−"}
+ .deskwrap:not(.open) .steps2{display:none}
+ #how details{display:none}
+}
 .mobile{flex-basis:100%;border-top:2px solid rgba(11,22,48,.15);padding-top:14px;font-size:15px}
 .mobile ol{margin:8px 0 0;padding-left:22px;display:grid;gap:6px}
 .mobile p{font-size:14px;margin:0}
@@ -423,6 +432,8 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
    </div>
   </div>
   <div class="howgrid">
+   <div class="deskwrap" id="deskwrap">
+    <button class="desktoggle" id="deskToggle" aria-expanded="false">On a computer? Show the steps</button>
    <ol class="steps2">
     <li><div><h3>Add the bookmark</h3><p>Drag this button to your browser's bookmarks bar.</p>
      <a id="bm" class="bm" href="/*BOOKMARKLET*/">Pickleball Wrapped</a>
@@ -431,6 +442,7 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
     <li><div><h3>Click the bookmark</h3><p>After a few seconds it saves a file named after your club and tells you how many sessions it found.</p></div></li>
     <li><div><h3>Drop the file here</h3><p>Drop it in the box, or anywhere on this page.</p></div></li>
    </ol>
+   </div>
    <div class="dropcol">
     <input id="file" type="file" accept=".json,application/json" multiple hidden>
     <label id="drop" for="file">
@@ -439,7 +451,7 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
      <span>or choose a file</span>
      <small>Played at more than one PodPlay club? Run the bookmark on each club's site and drop all the files.</small>
     </label>
-    <p class="privacy">The bookmark only reads your own booking history, using the login you already have open, and saves it to your computer. Your file never leaves your browser here.</p>
+    <p class="privacy">The bookmark only reads your own booking history, using the login you already have open, and saves it to your device. Your file never leaves your browser here.</p>
    </div>
   </div>
   <details>

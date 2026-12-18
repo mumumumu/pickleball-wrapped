@@ -352,3 +352,9 @@ $('copyScript').addEventListener('click',async e=>{
   const b=e.currentTarget;
   try{await navigator.clipboard.writeText(phoneLoader());b.textContent='Copied. Now step 2.'}catch(err){b.textContent="Couldn't copy. Try again."}
 });
+
+$('deskToggle').addEventListener('click',e=>{
+  const open=$('deskwrap').classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded',open);
+  e.currentTarget.firstChild.textContent=open?'On a computer? Hide the steps':'On a computer? Show the steps';
+});
