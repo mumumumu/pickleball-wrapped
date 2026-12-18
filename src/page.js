@@ -67,16 +67,20 @@ const SECTIONS=[
    $('weeks').innerHTML=Array.from({length:s.span},(_,i)=>{const w=s.weeks[0]+i;return `<i class="${on.has(w)?(w>=a&&w<=b?'st':'on'):''}" title="Week of ${fromWk(w)}"></i>`}).join('');
  }},
  {id:'when',paint(s){
-   const {n,byDow,wkend,topDays,starts:st,earliest:e}=s,most=byDow[topDays[0]];
-   const where=`${md(e.when)}${e.name?`, at ${e.name}`:''}.`;
-   $('wH').textContent=(wkend*2>n?'A weekend player':'A weekday regular')+(s.evening*4>=n?' with an evening habit.':'.');
+   const {n,byDow,wkend,topDays,starts:st,earliest:e,latest:l}=s,most=byDow[topDays[0]],weekendy=wkend*2>n;
+   const where=x=>{const at=x.name&&x.name!=='Court booking'?x.name:x.location;return `${md(x.when)}${at?`, at ${at}`:''}.`};
+   const usual=st[0][0],oneTime=st.length===1;
+   $('wH').textContent=(wkend*2===n?'An even weekday–weekend split':weekendy?'A weekend player':'A weekday regular')+(s.evening*4>=n?' with an evening habit.':'.');
    $('trio').innerHTML=tiles([
-     [wkend,word(wkend,'weekend session'),topDays.length===1?`${DOWF[topDays[0]]} was your day, with ${plural(most,'session')}.`
+     [...(weekendy?[wkend,word(wkend,'weekend session')]:[n-wkend,word(n-wkend,'weekday session')]),
+       topDays.length===1?`${DOWF[topDays[0]]} was your day, with ${plural(most,'session')}.`
        :`No one day stood out: ${topDays.map(i=>DOWF[i]).join(', ')} tied at ${most} each.`],
-     [clock(st[0][0]),'your most common start',`${plural(st[0][1],'session')} started then.`
+     [clock(usual),oneTime?'every session started then':'your most common start',oneTime?`All ${plural(n,'session')}, like clockwork.`:`${plural(st[0][1],'session')} started then.`
        +(st[1]?` Next: ${clock(st[1][0])} (${st[1][1]})`+(st[2]?` and ${clock(st[2][0])} (${st[2][1]})`:'')+'.':'')],
-     s.early?[s.early,`${word(s.early,'start')} before 9 AM`,`Your earliest was ${clock(e.when.minuteOfDay)} on ${where}`]
-       :[clock(e.when.minuteOfDay),'your earliest start',`On ${where}`]
+     s.early?[s.early,`${word(s.early,'start')} before 9 AM`,`Your earliest was ${clock(e.when.minuteOfDay)} on ${where(e)}`]
+       :oneTime?null
+       :e.when.minuteOfDay!==usual?[clock(e.when.minuteOfDay),'your earliest start',`On ${where(e)}`]
+       :[clock(l.when.minuteOfDay),'your latest start',`On ${where(l)}`]
    ]);
    $('days').innerHTML=byDow.map((c,i)=>`<div class="${i>4?'we':''}"><b>${c}</b><i style="height:${c/most*70}%"></i>${DOW[i]}</div>`).join('');
  }},

@@ -150,7 +150,7 @@ function compute(file,year,club){
     weeks,best,streak:best[1]-best[0]+1,span:weeks[weeks.length-1]-weeks[0]+1,
     months,topMonth:months.reduce((a,x)=>x[1]>a[1]?x:a),
     byDow,topDays:byDow.flatMap((c,i)=>c===dowMax?[i]:[]),wkend:byDow[5]+byDow[6],
-    starts:tally(ev,e=>e.when.minuteOfDay),earliest:ev.reduce((a,e)=>e.when.minuteOfDay<a.when.minuteOfDay?e:a),
+    starts:tally(ev,e=>e.when.minuteOfDay),earliest:ev.reduce((a,e)=>e.when.minuteOfDay<a.when.minuteOfDay?e:a),latest:ev.reduce((a,e)=>e.when.minuteOfDay>a.when.minuteOfDay?e:a),
     early:ev.filter(e=>e.when.h<9).length,evening:ev.filter(e=>e.when.h>=17).length,
     locs:tally(ev.filter(e=>e.location),e=>multi?e.club+'\n'+e.location:e.location).map(([k,c])=>{const [club,name]=multi?k.split('\n'):['',k];return [name,c,club]}),
     levels:levelsReachedAfterOpening,
