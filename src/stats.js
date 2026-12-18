@@ -34,7 +34,7 @@ const LEVELS=[
 const GOAL_PHRASE=/\b(?:(?:road|path|journey|bridge)\s+to|towards?|prep(?:aring)?\s+for)\b.*$/i;
 const levelsOf=name=>{const n=name.replace(GOAL_PHRASE,'');return LEVELS.flatMap(([re,label])=>{const m=n.match(re);return m?[label||m[1]+' level']:[]})};
 
-const TYPES=[['OPEN_PLAY','Open play'],['LEAGUE_NIGHT','League'],['ADULT_CLASS','Clinics'],['PRIVATE','Court bookings'],['BOOKING','Court bookings'],['TOURNAMENT','Tournaments']];
+const TYPES=[['OPEN_PLAY','Open play'],['LEAGUE_NIGHT','League'],['ADULT_CLASS','Clinics'],['PRIVATE','Private courts'],['BOOKING','Private courts'],['TOURNAMENT','Tournaments']];
 const typeOf=kind=>(TYPES.find(([k])=>kind===k)||[,'Other'])[1];
 
 function holidays(y){
@@ -60,7 +60,7 @@ function milestonesOf(ev){
   const firstOf=re=>ev.find(e=>re.test(e.kind));
   add(firstOf(/ADULT_CLASS/),'First clinic',2);
   add(firstOf(/LEAGUE_NIGHT/),'First league night',3.3);
-  add(ev.find(e=>e.booking),'First court booking',2);
+  add(ev.find(e=>e.booking),'First private court',2);
   const perDay=new Map();add(ev.find(e=>{const k=e.when.key;perDay.set(k,(perDay.get(k)||0)+1);return perDay.get(k)===2}),'First doubleheader',2);
   add(firstToReach(ev,e=>e.hrs,24),"First 24 hours on court (a full day's worth)",3);
   add(firstToReach(ev,e=>e.hrs,168),"First 168 hours on court (a full week's worth)",5);

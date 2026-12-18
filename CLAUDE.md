@@ -24,7 +24,8 @@ Static single-page site. No framework, no npm.
   `/areas` ("Times Square", "Hunter's Point"), falling back to the address city.
 - Session types (`types` in `stats`) come from each session's `kind`, PodPlay's
   subtype: `TYPES` in `stats.js` names them. Private bookings are saved as
-  "Court booking", since PodPlay names them after whoever booked them.
+  "Court booking", since PodPlay names them after whoever booked them, and shown
+  as "Private courts" (never bare "private", which reads as a private lesson).
 - "The little things" (persona, standing date, days in a row, holidays,
   milestones: first session, top three, latest session; day-one crew) come from `littleThings()` and `persona()` in
   `stats.js`; `littleTiles()` in `page.js` turns them into tiles. The "How I played" card

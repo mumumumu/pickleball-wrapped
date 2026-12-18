@@ -61,7 +61,7 @@
       items.push(...fresh);
       console.log(`Page ${page}: ${items.length} sessions so far`);
       if (got.length < perPage) break;
-      if (!fresh.length) throw new Error(`PodPlay repeated a page, so the export stopped at ${items.length} sessions. Please report this at github.com/mumumumu/pickleball-wrapped/issues`);
+      if (!fresh.length) throw new Error(`PodPlay repeated a page, so the export stopped at ${items.length} sessions. Reload the page and run this again.`);
     }
 
     // 4. Keep what the Wrapped page needs. Leave out you, and invites never accepted.
@@ -95,7 +95,7 @@
     const blob = new Blob([JSON.stringify(out)], { type: "application/octet-stream" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove();
-    say(`Saved ${name} with ${events.length} sessions. Go back to dink.lmao.dev and drop it in.`);
+    say(`Saved ${name} with ${events.length} sessions. Go back to dink.lmao.dev and add it.`);
     return out;
   } catch (err) {
     say("Pickleball Wrapped: " + (err && err.message || err));

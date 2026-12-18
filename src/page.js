@@ -13,10 +13,13 @@ const word=(n,w,ws)=>n===1?w:(ws||w+'s');
 const plural=(n,w,ws)=>`${n} ${word(n,w,ws)}`;
 
 const tiles=rows=>rows.filter(Boolean).map(([b,h,p])=>`<div><div class="big">${esc(b)}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+// A session's name as shown. Private courts have no name worth showing (PodPlay names them after the booker).
+const sessionName=(e,fallback='')=>e.booking?'a private court session':e.name||fallback;
+const cap=x=>x.replace(/^./,c=>c.toUpperCase());
 const YOU={i:'you',my:'your'},ME={i:'I',my:'my'};
 const headline=(s,{i,my})=>[
   [s.days,`${word(s.days,'day')} ${i} played`],
-  [s.people.length,`${word(s.people.length,'person','people')} ${i} shared a session with`],
+  [s.people.length,`${word(s.people.length,'player')} ${i} shared a session with`],
   s.streak>1?[s.streak,`weeks in a row, ${my} best streak`]:[s.weeks.length,`${word(s.weeks.length,'week')} on court`]
 ];
 const byline=s=>`${s.venue} · ${s.you}'s ${s.year}`;
@@ -33,9 +36,9 @@ function littleTiles(s){
     `Played with you in ${from} and still there in ${to}.`,'names']);
   return out;
 }
-const TYPE_NOUN={'Open play':'open play session','League':'league night','Clinics':'clinic','Court bookings':'court booking','Tournaments':'tournament','Other':'other session'};
+const TYPE_NOUN={'Open play':'open play session','League':'league night','Clinics':'clinic','Private courts':'private court session','Tournaments':'tournament','Other':'other session'};
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-const TYPE_COLOR={'Open play':'var(--court)','League':'var(--coral)','Clinics':'var(--ball)','Court bookings':'var(--ink)','Tournaments':'#8a5cf6','Other':'#9aa3b5'};
+const TYPE_COLOR={'Open play':'var(--court)','League':'var(--coral)','Clinics':'var(--ball)','Private courts':'var(--ink)','Tournaments':'#8a5cf6','Other':'#9aa3b5'};
 const biggestLabel=(n,{my})=>`${word(n,'other player')} at ${my} biggest session`;
 
 const SECTIONS=[
@@ -47,8 +50,8 @@ const SECTIONS=[
    const {n,first,last}=s;
    $('kick').textContent=byline(s);
    $('h1').innerHTML=`${plural(n,'session')}. <b>${plural(s.hours,'hour')} on court.</b>`;
-   $('heroLede').textContent=n===1?`One session, ${first.name?first.name+' ':''}on ${md(first.when)}. Here's how it went.`
-     :`From ${first.name||'your first session'} on ${md(first.when)} to ${md(last.when)}, here's your season in numbers.`;
+   $('heroLede').textContent=n===1?`One session, ${sessionName(first)?sessionName(first)+' ':''}on ${md(first.when)}. Here's how it went.`
+     :`From ${sessionName(first,'your first session')} on ${md(first.when)} to ${md(last.when)}, here's your season in numbers.`;
    $('heroStats').innerHTML=headline(s,YOU).map(([v,l])=>`<div><div class="big">${v}</div><span>${l}</span></div>`).join('');
  }},
  {id:'months',show:s=>s.months.length>1,paint(s){
@@ -67,15 +70,17 @@ const SECTIONS=[
  }},
  {id:'when',paint(s){
    const {n,byDow,wkend,topDays,starts:st,earliest:e,latest:l}=s,most=byDow[topDays[0]],weekendy=wkend*2>n;
-   const where=x=>{const at=!x.booking&&x.name||x.location;return `${md(x.when)}${at?`, at ${at}`:''}.`};
-   const usual=st[0][0],oneTime=st.length===1,[edge,which]=e.when.minuteOfDay!==usual?[e,'earliest']:[l,'latest'];
+   const where=x=>`${md(x.when)}${!x.booking&&x.name?` (${x.name})`:x.location?` at ${x.location}`:''}.`;
+   const usual=st[0][0],top=st[0][1],tied=st.slice(1).filter(x=>x[1]===top),rest=st.filter(x=>x[1]<top),oneTime=st.length===1,[edge,which]=e.when.minuteOfDay!==usual?[e,'earliest']:[l,'latest'];
    $('wH').textContent=(wkend*2===n?'An even split of weekdays and weekends':weekendy?'A weekend player':'A weekday regular')+(s.evening*4>=n?' with an evening habit.':'.');
    $('trio').innerHTML=tiles([
      [...(weekendy?[wkend,word(wkend,'weekend session')]:[n-wkend,word(n-wkend,'weekday session')]),
        topDays.length===1?`${DOWF[topDays[0]]} was your day, with ${plural(most,'session')}.`
        :`No one day stood out: ${topDays.map(i=>DOWF[i]).join(', ')} tied at ${most} each.`],
-     [clock(usual),oneTime?'every session started then':'your most common start',oneTime?`All ${plural(n,'session')}, like clockwork.`:`${plural(st[0][1],'session')} started then.`
-       +(st[1]?` Next: ${clock(st[1][0])} (${st[1][1]})`+(st[2]?` and ${clock(st[2][0])} (${st[2][1]})`:'')+'.':'')],
+     [clock(usual),oneTime?'every session started then':tied.length?'tied for your most common start':'your most common start',
+       oneTime?`All ${plural(n,'session')}, like clockwork.`
+       :(tied.length?`Tied with ${andList(tied.map(x=>clock(x[0])))}, at ${plural(top,'session')} each.`:`${plural(top,'session')} started then.`)
+       +(rest[0]?` Next: ${clock(rest[0][0])} (${rest[0][1]})`+(rest[1]?` and ${clock(rest[1][0])} (${rest[1][1]})`:'')+'.':'')],
      s.early?[s.early,`${word(s.early,'start')} before 9 AM`,`Your earliest was ${clock(e.when.minuteOfDay)} on ${where(e)}`]
        :oneTime?null
        :[clock(edge.when.minuteOfDay),`your ${which} start`,`On ${where(edge)}`]
@@ -90,7 +95,7 @@ const SECTIONS=[
    $('stack').setAttribute('aria-label',T.map(t=>`${t.type} ${t.n}`).join(', '));
    $('stack').innerHTML=T.map(t=>`<i style="flex:${t.n};background:${TYPE_COLOR[t.type]}" title="${esc(t.type)}: ${t.n}"></i>`).join('');
    $('types').innerHTML=T.map(t=>{
-     const [[name,k]]=t.names,detail=t.type==='Court bookings'?'':t.names.length===1?name:k>1?`Most often ${name} (${k})`:plural(t.names.length,'kind');
+     const [[name,k]]=t.names,detail=t.type==='Private courts'?'':t.names.length===1?name:k>1?`Most often ${name} (${k})`:plural(t.names.length,'kind');
      return `<li style="--c:${TYPE_COLOR[t.type]}"><strong>${esc(t.type)}</strong><b>${t.n}</b><small>${share(t)}% of sessions${detail?' · '+esc(detail):''}</small></li>`;
    }).join('');
  }},
@@ -103,7 +108,7 @@ const SECTIONS=[
  }},
  {id:'level',show:s=>s.levels.length,paint(s){
    const step=(l,h,p)=>`<li><time>${md(l)}</time><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`;
-   $('steps').innerHTML=step(s.first.when,s.first.name||'First session','Your first session of the year.')
+   $('steps').innerHTML=step(s.first.when,cap(sessionName(s.first,'First session')),'Your first session of the year.')
      +s.levels.slice(-5).map(v=>step(v.firstSession.when,v.label,`${v.firstSession.name}. ${plural(v.n,'session')} like it this year.`)).join('');
  }},
  {id:'people',show:s=>s.people.length,paint(s){
@@ -126,7 +131,7 @@ const SECTIONS=[
    $('coaches').innerHTML=coaches.map(c=>`<div><span>${esc(c.name)}</span><i style="width:${c.n/top.n*100}%"></i><b>${c.n}</b></div>`).join('');
  }},
  {id:'crewBox',show:s=>s.crew.length,paint(s){
-   $('crP').textContent=`${plural(s.privN,'private booking')} this year. These players joined you there:`;
+   $('crP').textContent=`${plural(s.privN,'private court session')} this year. These players joined you there:`;
    $('crew').innerHTML=s.crew.slice(0,24).map(p=>`<span>${esc(p.name)}<b>${p.n}</b></span>`).join('');
  }},
  {id:'little',paint(s){
@@ -136,9 +141,9 @@ const SECTIONS=[
  {id:'records',paint(s){
    const {biggest:big,doubles:dbl,hours}=s,bigN=big.others.length,[usual,usualN]=s.usual;
    $('recs').innerHTML=tiles([
-     bigN&&[bigN,biggestLabel(bigN,YOU),`${big.name||'A session'} on ${md(big.when)}${big.location?` at ${big.location}`:''}${s.multi?` (${big.club})`:''}.`],
+     bigN&&[bigN,biggestLabel(bigN,YOU),`${cap(sessionName(big,'a session'))} on ${md(big.when)}${big.location?` at ${big.location}`:''}${s.multi?` (${big.club})`:''}.`],
      dbl.length&&[dbl.length,word(dbl.length,'doubleheader day'),`Two or more sessions in one day: ${dbl.slice(0,8).map(md).join(', ')}${dbl.length>8?' and more':''}.`],
-     [plural(usual,'hr'),'your usual session',`${plural(usualN,'session')} ran that long. In all, ${plural(hours,'hour')}`
+     [plural(usual,'hour'),'your usual session',`${plural(usualN,'session')} ran that long. In all, ${plural(hours,'hour')}`
        +(hours>=24?`, about ${(hours/24).toFixed(1)} days of nonstop pickleball.`:' on court.')]
    ]);
  }},
