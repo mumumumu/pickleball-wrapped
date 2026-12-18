@@ -46,9 +46,8 @@
     // 3. Your history, a page at a time, until PodPlay returns a short page.
     const [me, venue, areas] = await Promise.all([api("/users/current"), api("/tenants/current").catch(() => ({})),
       api("/areas").catch(() => ({}))]);
-    // A club's locations ("Times Square", "Hunter's Point") are its areas. Very long
-    // names ("CityPicklePalooza presented by ...") use the area's short name instead.
-    const areaName = new Map((areas.items || []).map(a => [a.id, clean((a.displayName || "").length > 24 ? a.displayNameShort : a.displayName)]));
+    const longestAreaName = 24;
+    const areaName = new Map((areas.items || []).map(a => [a.id, clean((a.displayName || "").length > longestAreaName ? a.displayNameShort : a.displayName)]));
     const perPage = 50;
     const end = new Date(Date.now() + 864e5).toISOString();
     const q = ["selfOnly=true", "excludeListed=true", "includeSuspended=true", "expand=items._links.pods",
@@ -92,8 +91,6 @@
 
     const out = { format: "podplay-wrapped/1", club: location.hostname, venue: venue.displayName || location.hostname,
       you: nameOf(me.firstName, me.lastName, ""), exported: new Date().toISOString(), events };
-    // Named after the club's site (yourclub.podplay.app -> podplay-history-yourclub.json),
-    // so files from different clubs don't overwrite each other.
     const name = `podplay-history-${location.hostname.split(".")[0].replace(/[^a-z0-9-]/gi, "")}.json`;
     const blob = new Blob([JSON.stringify(out)], { type: "application/octet-stream" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });

@@ -13,7 +13,7 @@ A Wrapped-style year-in-review for pickleball players at clubs that book through
    (Or paste [`src/extract.js`](src/extract.js) into the browser console. The
    bookmark runs the same code.)
 3. Drop that file on the page. Played at more than one PodPlay club? Run the
-   bookmark on each club's site and drop all the files: the page combines them,
+   bookmark on each club's site and drop all the files. The page combines them,
    with a picker to look at one club at a time.
 
 The page works everything out in your browser: sessions, hours, months, your

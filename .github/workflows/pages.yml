@@ -10,7 +10,6 @@ permissions:
   pages: write
   id-token: write
 
-# Let a deploy that has started finish; a newer push waits its turn.
 concurrency:
   group: pages
   cancel-in-progress: false

@@ -21,20 +21,19 @@ const headline=(s,{i,my})=>[
 ];
 const byline=s=>`${s.venue} · ${s.you}'s ${s.year}`;
 const slotName=x=>`${DOWF[x.dow]}s, ${clock(x.min)}`;
-// [label, big value, line] for each of the little things that has something to say.
 function littleTiles(s){
-  const {slots,daysInRow:r,holidays:hol,dayOneCrew:crew}=s,[top,tie]=slots,tiles=[['Your pickleball persona',...s.persona]];
-  if(top)tiles.push(['Your standing date',slotName(top),`${top.location?`At ${top.location}${s.multi?` (${top.club})`:''}, `:''}${plural(top.n,'time')}.`
+  const {slots,daysInRow:r,holidays:hol,dayOneCrew:crew}=s,[top,tie]=slots,from=MONTH[s.first.when.m-1],to=MONTH[s.last.when.m-1],out=[['Your pickleball persona',...s.persona]];
+  if(top)out.push(['Your standing date',slotName(top),`${top.location?`At ${top.location}${s.multi?` (${top.club})`:''}, `:''}${plural(top.n,'time')}.`
     +(tie?` Tied with ${slotName(tie)}${tie.location?` at ${tie.location}`:''}.`:'')]);
-  if(r.n>=3)tiles.push(['Most days in a row',`${r.n} days`,`${md(r.from)} to ${md(r.to)}.`]);
-  if(hol.length)tiles.push([hol.length===1?'Holiday hero':'Holiday hero',hol.length===1?hol[0].name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):plural(hol.length,'holiday'),
+  if(r.n>=3)out.push(['Most days in a row',`${r.n} days`,`${md(r.from)} to ${md(r.to)}.`]);
+  if(hol.length)out.push(['Holiday hero',hol.length===1?hol[0].name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):plural(hol.length,'holiday'),
     `You played on ${andList(hol.map(h=>h.name))}.`]);
-  if(s.noMonthOff&&s.monthsPlayed>=4)tiles.push(['No month off',`${s.monthsPlayed} months`,`You played every month from ${MONTH[s.firstMonth-1]} to ${MONTH[s.lastMonth-1]}.`]);
-  if(crew.length)tiles.push(['Your day-one crew',(crew.length>3?`${crew.slice(0,3).join(', ')} and ${crew.length-3} more`:andList(crew)),
-    `Played with you in ${MONTH[s.firstMonth-1]} and still there in ${MONTH[s.lastMonth-1]}.`,'names']);
-  return tiles;
+  if(s.noMonthOff&&s.months.length>=4)out.push(['No month off',`${s.months.length} months`,`You played every month from ${from} to ${to}.`]);
+  if(crew.length)out.push(['Your day-one crew',(crew.length>3?`${crew.slice(0,3).join(', ')} and ${crew.length-3} more`:andList(crew)),
+    `Played with you in ${from} and still there in ${to}.`,'names']);
+  return out;
 }
-const TYPE_NOUN={'Open play':['open play session'],'League':['league night'],'Clinics':['clinic'],'Court bookings':['court booking'],'Tournaments':['tournament'],'Other':['other session']};
+const TYPE_NOUN={'Open play':'open play session','League':'league night','Clinics':'clinic','Court bookings':'court booking','Tournaments':'tournament','Other':'other session'};
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const TYPE_COLOR={'Open play':'var(--court)','League':'var(--coral)','Clinics':'var(--ball)','Court bookings':'var(--ink)','Tournaments':'#8a5cf6','Other':'#9aa3b5'};
 const biggestLabel=(n,{my})=>`${word(n,'other player')} at ${my} biggest session`;
@@ -68,9 +67,9 @@ const SECTIONS=[
  }},
  {id:'when',paint(s){
    const {n,byDow,wkend,topDays,starts:st,earliest:e,latest:l}=s,most=byDow[topDays[0]],weekendy=wkend*2>n;
-   const where=x=>{const at=x.name&&x.name!=='Court booking'?x.name:x.location;return `${md(x.when)}${at?`, at ${at}`:''}.`};
-   const usual=st[0][0],oneTime=st.length===1;
-   $('wH').textContent=(wkend*2===n?'An even weekday–weekend split':weekendy?'A weekend player':'A weekday regular')+(s.evening*4>=n?' with an evening habit.':'.');
+   const where=x=>{const at=!x.booking&&x.name||x.location;return `${md(x.when)}${at?`, at ${at}`:''}.`};
+   const usual=st[0][0],oneTime=st.length===1,[edge,which]=e.when.minuteOfDay!==usual?[e,'earliest']:[l,'latest'];
+   $('wH').textContent=(wkend*2===n?'An even split of weekdays and weekends':weekendy?'A weekend player':'A weekday regular')+(s.evening*4>=n?' with an evening habit.':'.');
    $('trio').innerHTML=tiles([
      [...(weekendy?[wkend,word(wkend,'weekend session')]:[n-wkend,word(n-wkend,'weekday session')]),
        topDays.length===1?`${DOWF[topDays[0]]} was your day, with ${plural(most,'session')}.`
@@ -79,8 +78,7 @@ const SECTIONS=[
        +(st[1]?` Next: ${clock(st[1][0])} (${st[1][1]})`+(st[2]?` and ${clock(st[2][0])} (${st[2][1]})`:'')+'.':'')],
      s.early?[s.early,`${word(s.early,'start')} before 9 AM`,`Your earliest was ${clock(e.when.minuteOfDay)} on ${where(e)}`]
        :oneTime?null
-       :e.when.minuteOfDay!==usual?[clock(e.when.minuteOfDay),'your earliest start',`On ${where(e)}`]
-       :[clock(l.when.minuteOfDay),'your latest start',`On ${where(l)}`]
+       :[clock(edge.when.minuteOfDay),`your ${which} start`,`On ${where(edge)}`]
    ]);
    $('days').innerHTML=byDow.map((c,i)=>`<div class="${i>4?'we':''}"><b>${c}</b><i style="height:${c/most*70}%"></i>${DOW[i]}</div>`).join('');
  }},
@@ -88,12 +86,12 @@ const SECTIONS=[
    const T=s.types,[top]=T,share=t=>Math.round(t.n/s.n*100);
    $('xH').textContent=T.length===1?`All ${top.type.toLowerCase()}.`:top.n*2>s.n?`${top.type} was your game.`:'A bit of everything.';
    $('xP').textContent=T.length===1?`Every one of your ${plural(s.n,'session')} was ${top.type.toLowerCase()}.`
-     :`${andList(T.map(t=>plural(t.n,...(TYPE_NOUN[t.type]||TYPE_NOUN.Other))))}.`;
+     :`${andList(T.map(t=>plural(t.n,TYPE_NOUN[t.type])))}.`;
    $('stack').setAttribute('aria-label',T.map(t=>`${t.type} ${t.n}`).join(', '));
-   $('stack').innerHTML=T.map(t=>`<i style="flex:${t.n};background:${TYPE_COLOR[t.type]||TYPE_COLOR.Other}" title="${esc(t.type)}: ${t.n}"></i>`).join('');
+   $('stack').innerHTML=T.map(t=>`<i style="flex:${t.n};background:${TYPE_COLOR[t.type]}" title="${esc(t.type)}: ${t.n}"></i>`).join('');
    $('types').innerHTML=T.map(t=>{
      const [[name,k]]=t.names,detail=t.type==='Court bookings'?'':t.names.length===1?name:k>1?`Most often ${name} (${k})`:plural(t.names.length,'kind');
-     return `<li style="--c:${TYPE_COLOR[t.type]||TYPE_COLOR.Other}"><strong>${esc(t.type)}</strong><b>${t.n}</b><small>${share(t)}% of sessions${detail?' · '+esc(detail):''}</small></li>`;
+     return `<li style="--c:${TYPE_COLOR[t.type]}"><strong>${esc(t.type)}</strong><b>${t.n}</b><small>${share(t)}% of sessions${detail?' · '+esc(detail):''}</small></li>`;
    }).join('');
  }},
  {id:'home',show:s=>s.locs.length,paint(s){
@@ -151,6 +149,7 @@ const SECTIONS=[
  }}
 ];
 
+const SITE='dink.lmao.dev';
 const W=1080,H=1920,M=80;
 const css=getComputedStyle(document.documentElement);
 const K=Object.fromEntries(['court','deep','ball','coral','paper','ink'].map(k=>[k,css.getPropertyValue('--'+k).trim()]));
@@ -163,8 +162,6 @@ function wrapText(c,text,x,y,maxW,lh){
 }
 const FONT_STEP=4,SMALLEST_FONT=44;
 function fitFont(c,text,weight,size,maxW){for(;;size-=FONT_STEP){c.font=AF(weight,size);if(c.measureText(text).width<=maxW||size<=SMALLEST_FONT)return}}
-// An indoor ball: 26 holes spread evenly over a sphere, turned a little, drawn flat.
-// Holes toward the edge are squashed, so the flat ball still reads as round.
 const BALL_HOLES=(()=>{
   const n=26,out=[],[ax,ay]=[-.35,.4];
   for(let i=0;i<n;i++){
@@ -188,7 +185,7 @@ function frame(c,s,{bg,fg,soft}){
   c.fillStyle=bg;c.fillRect(0,0,W,H);
   c.fillStyle=soft;c.font=IF(600,34);c.fillText(byline(s),M,130);
   c.font=AF(800,34);c.fillStyle=fg;c.fillText('Pickleball Wrapped',M,H-90);
-  c.font=IF(600,30);c.fillStyle=soft;right(c,'dink.lmao.dev',H-90);
+  c.font=IF(600,30);c.fillStyle=soft;right(c,SITE,H-90);
 }
 function row(c,big,label,y,bigColor,fg){
   fitFont(c,big,900,96,W-2*M);c.fillStyle=bigColor;c.fillText(big,M,y);
@@ -238,7 +235,7 @@ const CARDS=[
    c.fillStyle=K.ink;c.font=AF(900,110);c.fillText('How I played.',M,300);
    [
      [s.persona[0],'my pickleball persona'],
-     ...s.types.slice(0,2).map(t=>[String(t.n),plural(t.n,...(TYPE_NOUN[t.type]||TYPE_NOUN.Other)).replace(/^\d+ /,'')]),
+     ...s.types.slice(0,2).map(t=>[String(t.n),word(t.n,TYPE_NOUN[t.type])]),
      slot&&[slotName(slot),'my standing date'],
      s.multi?[s.clubs[0][0],'my home club']:s.locs.length&&[s.locs[0][0],'my home court'],
      coach&&[coach.name,`coached me ${plural(coach.n,'time')}`],
@@ -275,14 +272,12 @@ async function sendCards(canvases){
   for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();await new Promise(r=>setTimeout(r,250))}
 }
 
-// parts: one entry per club file, {raw, part}. file: the clubs combined. club: the picker ('' = all).
 let parts=[],file,year,club='';
 const SAVED='ppw-data';
-const yearsFor=c=>[...new Set(file.events.filter(e=>!c||e.club===c).map(e=>e.when.y))].sort((a,b)=>b-a);
 
 function render(){
-  const years=yearsFor(club);
-  if(!years.includes(year))year=defaultYear({...file,years,events:file.events.filter(e=>!club||e.club===club)});
+  const inClub=file.events.filter(e=>!club||e.club===club),years=yearsOf(inClub);
+  if(!years.includes(year))year=defaultYear({events:inClub,years});
   const s=compute(file,year,club);
   $('club').hidden=parts.length<2;
   $('club').innerHTML=`<option value="">All clubs</option>`+parts.map(p=>`<option${p.part.venue===club?' selected':''}>${esc(p.part.venue)}</option>`).join('');
@@ -295,18 +290,19 @@ function render(){
   document.title=s.sample?'Pickleball Wrapped':`${s.you}'s ${year} · Pickleball Wrapped`;
   drawCards(s);
 }
-function use(list,sample){
-  parts=list;club='';year=undefined;
+const toPart=raw=>({raw,part:readExport(raw)});
+const parsed=id=>JSON.parse($(id).textContent);
+function use(list){
+  const sample=!list.length;
+  parts=sample?[toPart(parsed('sample'))]:list;club='';year=undefined;
   file={...combine(parts.map(p=>p.part)),sample};
   render();
 }
-const toPart=raw=>({raw,part:readExport(raw)});
-function save(){try{localStorage.setItem(SAVED,JSON.stringify(parts.map(p=>p.raw)))}catch(e){}}
-// A newer export from a club that's already loaded replaces the old one.
+function save(){try{if(file.sample)localStorage.removeItem(SAVED);else localStorage.setItem(SAVED,JSON.stringify(parts.map(p=>p.raw)))}catch(e){}}
 function add(raws){
   const next=file.sample?[]:[...parts];
   for(const raw of raws){const p=toPart(raw),i=next.findIndex(q=>q.part.key===p.part.key);if(i<0)next.push(p);else next[i]=p}
-  use(next,false);save();
+  use(next);save();
 }
 function show(err){$('err').hidden=!err;$('errMsg').textContent=err||''}
 async function readFiles(list){
@@ -323,8 +319,7 @@ $('year').addEventListener('change',e=>{year=+e.target.value;render()});
 $('club').addEventListener('change',e=>{club=e.target.value;render()});
 $('chips').addEventListener('click',e=>{
   const i=e.target.dataset?.i;if(i===undefined)return;
-  const rest=parts.filter((_,j)=>j!==+i);
-  if(rest.length){use(rest,false);save()}else{try{localStorage.removeItem(SAVED)}catch(e){}use([toPart(parsed('sample'))],true)}
+  use(parts.filter((_,j)=>j!==+i));save();
 });
 document.querySelectorAll('.toHow').forEach(b=>b.addEventListener('click',()=>$('how').scrollIntoView({behavior:'smooth'})));
 $('copy').addEventListener('click',async()=>{
@@ -336,14 +331,13 @@ $('saveAll').textContent=canShareFiles?'Share all':'Save all';
 $('saveAll').addEventListener('click',()=>sendCards([...document.querySelectorAll('#cards canvas')]));
 $('bm').addEventListener('click',e=>{e.preventDefault();$('bmHint').innerHTML="Drag the button to your bookmarks bar rather than clicking it here. Then click the bookmark on your club's PodPlay site."});
 
-const parsed=id=>JSON.parse($(id).textContent);
 const asList=v=>v==null?[]:Array.isArray(v)?v:[v];
-const opens=raws=>{try{if(!raws.length)return false;use(raws.map(toPart),false);return true}catch(e){return false}};
+const opens=raws=>{try{if(!raws.length)return false;use(raws.map(toPart));return true}catch(e){return false}};
 const stored=()=>{try{return asList(JSON.parse(localStorage.getItem(SAVED)))}catch(e){return []}};
-if(!opens(asList(parsed('embedded')))&&!opens(stored()))use([toPart(parsed('sample'))],true);
+if(!opens(asList(parsed('embedded')))&&!opens(stored()))use([]);
 
 $('sendLink').addEventListener('click',async e=>{
-  const url='https://dink.lmao.dev/',b=e.currentTarget;
+  const url=`https://${SITE}/`,b=e.currentTarget;
   try{if(navigator.share){await navigator.share({title:'Pickleball Wrapped',url});return}}catch(err){if(err.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);b.textContent='Link copied'}catch(err){b.textContent=url}
 });
@@ -351,7 +345,7 @@ $('sendLink').addEventListener('click',async e=>{
 // Phone browsers choke on long bookmark addresses, so the phone bookmark is a short
 // loader that runs the same extract.js this site serves.
 function phoneLoader(){
-  const site=location.protocol.startsWith('http')?location.origin:'https://dink.lmao.dev';
+  const site=location.protocol.startsWith('http')?location.origin:`https://${SITE}`;
   return `javascript:(()=>{const s=document.createElement('script');s.src='${site}/extract.js?'+Date.now();s.onerror=()=>alert('Pickleball Wrapped could not load. Check your connection and try again.');document.body.append(s)})()`;
 }
 $('copyScript').addEventListener('click',async e=>{

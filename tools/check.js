@@ -34,7 +34,6 @@ assert.deepEqual(levelsOf('Open Play: Beginner+'), ['Beginner']);
 const booked = readExport({ format: 'podplay-wrapped/1', events: [{ name: 'Ana Ruiz', kind: 'PRIVATE', start: '2026-01-01T10:00:00Z', end: '2026-01-01T11:00:00Z', tz: 'UTC', players: [] }] });
 assert.equal(booked.events[0].name, 'Court booking', "a private booking's name is its booker, so it isn't shown");
 
-// Clubs combined: every session counted once, each club's people kept apart, a club filter adds up.
 if (files.length > 1) {
   const all = combine(files), years = all.years;
   assert.equal(all.events.length, sum(files.map(f => f.events.length)));
