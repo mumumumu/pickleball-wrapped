@@ -325,7 +325,7 @@ document.querySelectorAll('.toHow').forEach(b=>b.addEventListener('click',()=>$(
 $('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}
   catch(e){const r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected: press Ctrl+C or Cmd+C'}
-  setTimeout(()=>$('copy').textContent='Copy script',2500);
+  setTimeout(()=>$('copy').textContent='Copy the script',2500);
 });
 $('saveAll').textContent=canShareFiles?'Share all':'Save all';
 $('saveAll').addEventListener('click',()=>sendCards([...document.querySelectorAll('#cards canvas')]));
