@@ -87,7 +87,7 @@
           tz: pod.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
           location: areaName.get(pod.area?.id) || pod.address?.city || pod.displayName || "", players };
       });
-    if (!events.length) throw new Error("No past sessions found on this account.");
+    if (!events.length) throw new Error("No past sessions on this account yet. Go book a court.");
 
     const out = { format: "podplay-wrapped/1", club: location.hostname, venue: venue.displayName || location.hostname,
       you: nameOf(me.firstName, me.lastName, ""), exported: new Date().toISOString(), events };
@@ -95,7 +95,7 @@
     const blob = new Blob([JSON.stringify(out)], { type: "application/octet-stream" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove();
-    say(`Saved ${name} with ${events.length} sessions. Go back to dink.lmao.dev and add it.`);
+    say(`Found ${events.length} sessions. Nice. Saved ${name}. Go back to dink.lmao.dev and add it.`);
     return out;
   } catch (err) {
     say("Pickleball Wrapped: " + (err && err.message || err));

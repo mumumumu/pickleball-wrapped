@@ -83,13 +83,13 @@ function bookends(ev){
 }
 function persona({n,types,wkend,mornings:early,evening}){
   const share=t=>(types.find(x=>x.type===t)||{n:0}).n/n;
-  if(share('League')>=.3)return ['League Regular',`${Math.round(share('League')*100)}% of your sessions were league nights.`];
-  if(share('Clinics')>=.3)return ['Student of the Game',`${Math.round(share('Clinics')*100)}% of your sessions were clinics.`];
-  if(early/n>=.5)return ['Dawn Patrol',`${Math.round(early/n*100)}% of your sessions started before 10 AM.`];
-  if(evening/n>=.5)return ['Night Owl',`${Math.round(evening/n*100)}% of your sessions started at 5 PM or later.`];
-  if(wkend/n>=.6)return ['Weekend Warrior',`${Math.round(wkend/n*100)}% of your sessions were on a weekend.`];
-  if(early/n>=.2&&evening/n>=.2)return ['Round-the-Clock',`${early} sessions before 10 AM and ${evening} at 5 PM or later.`];
-  return ['All-Rounder','No one day, time or kind of session stood out.'];
+  if(share('League')>=.3)return ['League Regular',`${Math.round(share('League')*100)}% of your sessions were league nights. You like it when it counts.`];
+  if(share('Clinics')>=.3)return ['Student of the Game',`${Math.round(share('Clinics')*100)}% of your sessions were clinics. Always taking notes.`];
+  if(early/n>=.5)return ['Dawn Patrol',`${Math.round(early/n*100)}% of your sessions started before 10 AM. First ball on court.`];
+  if(evening/n>=.5)return ['Night Owl',`${Math.round(evening/n*100)}% of your sessions started at 5 PM or later. Work ends, game starts.`];
+  if(wkend/n>=.6)return ['Weekend Warrior',`${Math.round(wkend/n*100)}% of your sessions were on a weekend. Brunch can wait.`];
+  if(early/n>=.2&&evening/n>=.2)return ['Round-the-Clock',`${early} sessions before 10 AM and ${evening} at 5 PM or later. If there's a court, you're there.`];
+  return ['All-Rounder','Any day, any time, any kind of session.'];
 }
 
 class BadFile extends Error{}
