@@ -17,9 +17,11 @@ A Wrapped-style year-in-review for pickleball players at clubs that book through
    with a picker to look at one club at a time.
 
 The page works everything out in your browser: sessions, hours, months, your
-weekly streak, when and where you play, your path through the levels, your most
-frequent partners, coaches, private-court crew and season records. It also
-makes story-sized images to share. It uploads nothing.
+weekly streak, when and where you play, the kinds of session you played, your
+path through the levels, your most frequent partners, coaches, private-court
+crew and season records. It also gives you a pickleball persona, your standing
+date, the holidays you played on and a timeline of milestones, and it makes
+story-sized images to share. It uploads nothing.
 
 ## Build
 
@@ -47,10 +49,8 @@ Pushing to `main` deploys `public/` to GitHub Pages with
 - "Sessions together" means you were both signed up for the same session. League
   and series sign-ups list every member for every week.
 
-Not affiliated with PodPlay or any club.
+Not affiliated with PodPlay or any club. Built with help from Claude.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-Built with help from Claude.
