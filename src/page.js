@@ -186,11 +186,16 @@ function drawBall(c,x,y,r){
   c.restore();
 }
 function right(c,text,y){c.textAlign='right';c.fillText(text,W-M,y);c.textAlign='left'}
+// Instagram covers about the top 250 and bottom 300 px of a story, so everything
+// that matters sits between SAFE_TOP and SAFE_BOTTOM.
+const SAFE_TOP=290,SAFE_BOTTOM=1600;
+function clipText(c,text,maxW){if(c.measureText(text).width<=maxW)return text;while(text.length>1&&c.measureText(text+'…').width>maxW)text=text.slice(0,-1);return text.trimEnd()+'…'}
 function frame(c,s,{bg,fg,soft}){
   c.fillStyle=bg;c.fillRect(0,0,W,H);
-  c.fillStyle=soft;c.font=IF(600,34);c.fillText(byline(s),M,130);
-  c.font=AF(800,34);c.fillStyle=fg;c.fillText('Pickleball Wrapped',M,H-90);
-  c.font=IF(600,30);c.fillStyle=soft;right(c,SITE,H-90);
+  c.fillStyle=soft;c.font=IF(600,34);c.fillText(clipText(c,`${s.you}'s ${s.year} · ${s.venue}`,W-2*M),M,SAFE_TOP+28);
+  c.fillStyle=soft;c.fillRect(M,SAFE_BOTTOM-62,W-2*M,2);
+  c.font=AF(800,34);c.fillStyle=fg;c.fillText('Pickleball Wrapped',M,SAFE_BOTTOM);
+  c.font=IF(600,30);c.fillStyle=soft;right(c,SITE,SAFE_BOTTOM);
 }
 function row(c,big,label,y,bigColor,fg){
   fitFont(c,big,900,96,W-2*M);c.fillStyle=bigColor;c.fillText(big,M,y);
@@ -198,46 +203,46 @@ function row(c,big,label,y,bigColor,fg){
 }
 const CARDS=[
  {key:'season',theme:{bg:K.court,fg:'#fff',soft:'rgba(255,255,255,.75)'},draw(c,s){
-   drawBall(c,860,420,170);
-   c.fillStyle=K.ball;fitFont(c,String(s.n),900,400,700);c.fillText(s.n,72,700);
-   c.fillStyle='#fff';c.font=AF(900,110);c.fillText(word(s.n,'session')+'.',M,840);
-   c.font=AF(800,64);c.fillStyle=K.ball;c.fillText(`${plural(s.hours,'hour')} on court`,M,950);
+   drawBall(c,870,560,150);
+   c.fillStyle=K.ball;fitFont(c,String(s.n),900,340,620);c.fillText(s.n,72,740);
+   c.fillStyle='#fff';c.font=AF(900,100);c.fillText(word(s.n,'session')+'.',M,860);
+   c.font=AF(800,58);c.fillStyle=K.ball;c.fillText(`${plural(s.hours,'hour')} on court`,M,955);
    headline(s,ME).forEach(([b,l],i)=>{
-     const y=1180+i*190;
-     c.fillStyle='rgba(255,255,255,.3)';c.fillRect(M,y-120,W-2*M,3);
+     const y=1095+i*165;
+     c.fillStyle='rgba(255,255,255,.3)';c.fillRect(M,y-92,W-2*M,3);
      row(c,String(b),l,y,'#fff','rgba(255,255,255,.85)');
    });
  }},
  {key:'months',theme:{bg:K.ball,fg:K.ink,soft:'rgba(11,22,48,.7)'},show:s=>s.months.length>1,draw(c,s){
-   const ms=s.months,[m,top]=s.topMonth,base=1640,gap=ms.length>8?14:22,bw=(W-2*M-gap*(ms.length-1))/ms.length;
-   c.fillStyle=K.ink;c.font=AF(900,104);const y=wrapText(c,`${MONTH[m-1]} was my busiest month.`,M,300,W-2*M,110);
+   const ms=s.months,[m,top]=s.topMonth,base=1460,gap=ms.length>8?14:22,bw=(W-2*M-gap*(ms.length-1))/ms.length;
+   c.fillStyle=K.ink;c.font=AF(900,96);const y=wrapText(c,`${MONTH[m-1]} was my busiest month.`,M,440,W-2*M,102);
    c.font=IF(600,44);c.fillStyle='rgba(11,22,48,.8)';c.fillText(`${plural(top,'session')}, and ${s.n} in all.`,M,y+20);
    c.textAlign='center';
    ms.forEach(([m,v],i)=>{
-     const x=M+i*(bw+gap),h=Math.max(6,v/top*820);
+     const x=M+i*(bw+gap),h=Math.max(6,v/top*(base-y-150));
      c.fillStyle=v===top?K.coral:K.court;c.beginPath();c.roundRect(x,base-h,bw,h,[14,14,0,0]);c.fill();
      c.fillStyle=K.ink;c.font=AF(800,Math.min(46,bw*.6));c.fillText(v,x+bw/2,base-h-18);
-     c.font=IF(600,Math.min(34,bw*.42));c.fillText(MON[m-1],x+bw/2,base+50);
+     c.font=IF(600,Math.min(34,bw*.42));c.fillText(MON[m-1],x+bw/2,base+46);
    });
  }},
  {key:'people',theme:{bg:K.paper,fg:K.ink,soft:'rgba(11,22,48,.65)'},show:s=>s.people.length,draw(c,s){
    const size=s.people.length,top=s.people.slice(0,5),most=top[0].n;
-   c.fillStyle=K.ink;c.font=AF(900,110);c.fillText('My people.',M,300);
-   c.fillStyle=K.coral;c.font=AF(900,300);c.fillText(size,72,620);
-   c.fillStyle=K.ink;c.font=IF(600,44);wrapText(c,`${word(size,'player')} shared a session with me this year.`,M,700,W-2*M,58);
-   c.fillStyle='rgba(11,22,48,.65)';c.font=IF(600,32);right(c,'sessions together',880);
+   c.fillStyle=K.ink;c.font=AF(900,104);c.fillText('My people.',M,440);
+   c.fillStyle=K.coral;c.font=AF(900,250);c.fillText(size,72,700);
+   c.fillStyle=K.ink;c.font=IF(600,42);wrapText(c,`${word(size,'player')} shared a session with me this year.`,M,775,W-2*M,56);
+   c.fillStyle='rgba(11,22,48,.65)';c.font=IF(600,30);right(c,'sessions together',900);
    top.forEach((p,i)=>{
-     const y=930+i*150;
+     const y=955+i*122;
      c.fillStyle=K.court;c.font=AF(900,56);c.fillText(i+1,M,y);
      c.fillStyle=K.ink;c.font=AF(800,54);c.fillText(p.name,170,y);
      c.fillStyle=i?K.ball:K.coral;c.beginPath();c.roundRect(170,y+26,Math.max((W-2*M-260)*p.n/most,12),26,13);c.fill();
      c.fillStyle=K.ink;c.font=AF(900,54);right(c,p.n,y);
-     c.fillStyle='rgba(11,22,48,.12)';c.fillRect(M,y+80,W-2*M,2);
+     c.fillStyle='rgba(11,22,48,.12)';c.fillRect(M,y+72,W-2*M,2);
    });
  }},
  {key:'played',theme:{bg:K.coral,fg:K.ink,soft:'rgba(11,22,48,.7)'},draw(c,s){
    const [coach]=s.coaches,{slots:[slot],daysInRow:r,holidays:hol}=s;
-   c.fillStyle=K.ink;c.font=AF(900,110);c.fillText('How I played.',M,300);
+   c.fillStyle=K.ink;c.font=AF(900,104);c.fillText('How I played.',M,440);
    [
      [s.persona[0],'my pickleball persona'],
      ...s.types.slice(0,2).map(t=>[String(t.n),word(t.n,TYPE_NOUN[t.type])]),
@@ -247,7 +252,7 @@ const CARDS=[
      r.n>=3&&[`${r.n} days`,'my most days in a row'],
      hol.length>1&&[String(hol.length),'holidays on court'],
      s.doubles.length&&[String(s.doubles.length),word(s.doubles.length,'doubleheader day')]
-   ].filter(Boolean).slice(0,7).forEach(([b,l],i)=>row(c,b,l,500+i*185,K.ink,'rgba(11,22,48,.8)'));
+   ].filter(Boolean).slice(0,6).forEach(([b,l],i)=>row(c,b,l,590+i*162,K.ink,'rgba(11,22,48,.8)'));
  }}
 ];
 
