@@ -363,3 +363,16 @@ $('deskToggle').addEventListener('click',e=>{
   e.currentTarget.setAttribute('aria-expanded',open);
   e.currentTarget.firstChild.textContent=open?'On a computer? Hide the steps':'On a computer? Show the steps';
 });
+
+// Easter egg: tap the hero ball. Games go to 11.
+{
+  const ball=$('heroBall');let taps=0,timer;
+  const toast=msg=>{let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.append(el)}
+    el.textContent=msg;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2600)};
+  const hop=()=>{ball.classList.remove('hop');void ball.getBoundingClientRect();ball.classList.add('hop');
+    if(++taps===11){taps=0;toast('Game. 11–0.')}};
+  ball.addEventListener('click',hop);
+  ball.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hop()}});
+}
+console.log('%cPickleball Wrapped','font:800 18px sans-serif;color:#dcf23c;background:#0b1630;padding:6px 10px;border-radius:6px',
+  '\nPoking around? The code is on GitHub: https://github.com/mumumumu/pickleball-wrapped');
