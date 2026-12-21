@@ -372,6 +372,7 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
 .bubble::after{right:-26px;width:26px;background:var(--ball);border-bottom-left-radius:10px}
 .bubble.ios{background:#0a6fe0}
 .bubble.android{background:#178a3d}
+.phone .otherphone{display:block;margin:12px 8px 0 auto;background:none;padding:0;border-radius:0;box-shadow:none;color:var(--ink);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #how kbd{font:600 13px Inter,sans-serif;background:#fff;border:1px solid #cfd3c4;border-bottom-width:2px;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .howgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,3vw,40px);margin-top:32px;align-items:start}
 .steps2{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:step}
@@ -425,17 +426,18 @@ button:focus-visible,select:focus-visible,.btn:focus-within{outline:3px solid va
    <button id="sendLink">Send me the link</button>
    <div class="mobile">
     <button id="copyScript">Copy the script</button>
-    <div class="bubble ios">
+    <div class="bubble ios" id="bubIOS">
     <p><b>On iPhone:</b></p>
     <ol>
      <li>Tap <b>Copy the script</b>.</li>
      <li>Bookmark this page and name it Pickleball Wrapped.</li>
      <li>Open your bookmarks, tap <b>Edit</b>, tap the new bookmark, and replace its address with the script you copied.</li>
-     <li>Open your club's PodPlay site (like <a href="https://citypickle.podplay.app/reservations/history" target="_blank" rel="noopener">CityPickle</a>, <a href="https://gotham.podplay.app/reservations/history" target="_blank" rel="noopener">Gotham Pickleball</a> or <a href="https://kotofit.podplay.app/reservations/history" target="_blank" rel="noopener">Kotofit</a>), sign in, then open your bookmarks and tap <b>Pickleball Wrapped</b>.</li>
-     <li>Come back here, tap <b>Add your file</b> and pick it from <b>Downloads</b>.</li>
+     <li>Open your club's PodPlay site (like <a href="https://citypickle.podplay.app/reservations/history" target="_blank" rel="noopener">CityPickle</a>, <a href="https://gotham.podplay.app/reservations/history" target="_blank" rel="noopener">Gotham Pickleball</a> or <a href="https://kotofit.podplay.app/reservations/history" target="_blank" rel="noopener">Kotofit</a>), sign in, then open your bookmarks and tap <b>Pickleball Wrapped</b>. Give it a few seconds. If Safari asks, tap <b>Download</b>.</li>
+     <li>Switch back to this page, tap <b>Add your file</b> and pick it from <b>Downloads</b>.</li>
     </ol>
     </div>
-    <div class="bubble android"><p><b>On Android:</b> Save a bookmark the same way and replace its address with the script. Then, on your club's site, start typing Pickleball Wrapped in the address bar and tap the bookmark when it appears.</p></div>
+    <div class="bubble android" id="bubAndroid"><p><b>On Android:</b> Tap <b>Copy the script</b>, save a bookmark and replace its address with the script. On your club's site, start typing Pickleball Wrapped in the address bar and tap the bookmark when it appears. Give it a few seconds, then switch back here and tap <b>Add your file</b>.</p></div>
+    <button class="otherphone" id="otherPhone" hidden></button>
    </div>
   </div>
   <div class="howgrid">

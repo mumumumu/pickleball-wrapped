@@ -381,3 +381,14 @@ $('deskToggle').addEventListener('click',e=>{
 }
 console.log('%cPickleball Wrapped','font:800 18px sans-serif;color:#dcf23c;background:#0b1630;padding:6px 10px;border-radius:6px',
   '\nPoking around? The code is on GitHub: https://github.com/mumumumu/pickleball-wrapped');
+
+// Phones: show the steps for the visitor's own phone, with a link to the other.
+{
+  const ua=navigator.userAgent,android=/Android/i.test(ua),
+    ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(android!==ios){
+    const [mine,other,name]=ios?['bubIOS','bubAndroid','Android']:['bubAndroid','bubIOS','iPhone'],btn=$('otherPhone');
+    $(other).hidden=true;btn.hidden=false;btn.textContent=`On ${name} instead?`;
+    btn.addEventListener('click',()=>{$(other).hidden=false;btn.hidden=true});
+  }
+}
