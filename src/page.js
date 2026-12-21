@@ -157,7 +157,7 @@ const SECTIONS=[
 const SITE='dink.lmao.dev';
 const W=1080,H=1920,M=80;
 const css=getComputedStyle(document.documentElement);
-const K=Object.fromEntries(['court','deep','ball','coral','paper','ink'].map(k=>[k,css.getPropertyValue('--'+k).trim()]));
+const K=Object.fromEntries(['court','deep','ball','coral','turf','paper','ink'].map(k=>[k,css.getPropertyValue('--'+k).trim()]));
 const AF=(w,z)=>`${w} ${z}px Archivo, Inter, sans-serif`,IF=(w,z)=>`${w} ${z}px Inter, sans-serif`;
 function wrapText(c,text,x,y,maxW,lh){
   let line='';
@@ -240,9 +240,9 @@ const CARDS=[
      c.fillStyle='rgba(11,22,48,.12)';c.fillRect(M,y+72,W-2*M,2);
    });
  }},
- {key:'played',theme:{bg:K.coral,fg:K.ink,soft:'rgba(11,22,48,.7)'},draw(c,s){
-   const [coach]=s.coaches,{slots:[slot],daysInRow:r,holidays:hol}=s;
-   c.fillStyle=K.ink;c.font=AF(900,104);c.fillText('How I played.',M,440);
+ {key:'played',theme:{bg:K.turf,fg:'#fff',soft:'rgba(255,255,255,.75)',big:K.ball,label:'rgba(255,255,255,.85)'},draw(c,s){
+   const [coach]=s.coaches,{slots:[slot],daysInRow:r,holidays:hol}=s,{fg,big=fg,label=fg}=this.theme;
+   c.fillStyle=fg;c.font=AF(900,104);c.fillText('How I played.',M,440);
    [
      [s.persona[0],'my pickleball persona'],
      ...s.types.slice(0,2).map(t=>[String(t.n),word(t.n,TYPE_NOUN[t.type])]),
@@ -252,7 +252,7 @@ const CARDS=[
      r.n>=3&&[`${r.n} days`,'my most days in a row'],
      hol.length>1&&[String(hol.length),'holidays on court'],
      s.doubles.length&&[String(s.doubles.length),word(s.doubles.length,'doubleheader day')]
-   ].filter(Boolean).slice(0,6).forEach(([b,l],i)=>row(c,b,l,590+i*162,K.ink,'rgba(11,22,48,.8)'));
+   ].filter(Boolean).slice(0,6).forEach(([b,l],i)=>row(c,b,l,590+i*162,big,label));
  }}
 ];
 
