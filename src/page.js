@@ -241,14 +241,13 @@ const CARDS=[
    });
  }},
  {key:'played',theme:{bg:K.turf,fg:'#fff',soft:'rgba(255,255,255,.75)',big:K.ball,label:'rgba(255,255,255,.85)'},draw(c,s){
-   const [coach]=s.coaches,{slots:[slot],daysInRow:r,holidays:hol}=s,{fg,big=fg,label=fg}=this.theme;
+   const {slots:[slot],daysInRow:r,holidays:hol}=s,{fg,big=fg,label=fg}=this.theme;
    c.fillStyle=fg;c.font=AF(900,104);c.fillText('How I played.',M,440);
    [
      [s.persona[0],'my pickleball persona'],
      ...s.types.slice(0,2).map(t=>[String(t.n),word(t.n,TYPE_NOUN[t.type])]),
      slot&&[slotName(slot),'my standing date'],
      s.multi?[s.clubs[0][0],'my home club']:s.locs.length&&[s.locs[0][0],'my home court'],
-     coach&&[coach.name,`coached me ${plural(coach.n,'time')}`],
      r.n>=3&&[`${r.n} days`,'my most days in a row'],
      hol.length>1&&[String(hol.length),'holidays on court'],
      s.doubles.length&&[String(s.doubles.length),word(s.doubles.length,'doubleheader day')]

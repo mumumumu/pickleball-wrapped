@@ -29,7 +29,8 @@ Static single-page site. No framework, no npm.
 - "The little things" (persona, standing date, days in a row, holidays,
   milestones: first session, top three, latest session; day-one crew) come from `littleThings()` and `persona()` in
   `stats.js`; `littleTiles()` in `page.js` turns them into tiles. The "How I played" card
-  mixes the best of them with session types, home club and coach.
+  mixes the best of them with session types and home club. It names no one, so
+  "My people" is the only image with other players' names.
 - Phones: the "On your phone?" box (narrow or touch screens) copies `phoneLoader()`
   from `page.js`, a short bookmark that loads `/extract.js` from the site, because
   phone browsers fail on the full bookmarklet's length. Tested on iOS 18 Safari
