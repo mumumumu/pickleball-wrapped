@@ -34,8 +34,8 @@ Static single-page site. No framework, no npm.
   from `page.js`, a short bookmark that loads `/extract.js` from the site, because
   phone browsers fail on the full bookmarklet's length. Tested on iOS 18 Safari
   and Android Chrome (run it by typing its name in the address bar).
-  The box shows only the visitor's phone's steps (user agent; iPads report as
-  Mac with touch), with a link to the other; unknown devices see both.
+  An iPhone/Android toggle switches the steps; it starts on Android when the user
+  agent says so, and on iPhone otherwise.
 - `src/sample.json`: a made-up sample season, with no real people. Keep it that way.
 - The bookmarklet is `extract.js` with whole-line comments and indentation
   stripped, URL-encoded by `build.py`. So `extract.js` must not rely on
