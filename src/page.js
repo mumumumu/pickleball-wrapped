@@ -13,8 +13,7 @@ const word=(n,w,ws)=>n===1?w:(ws||w+'s');
 const plural=(n,w,ws)=>`${n} ${word(n,w,ws)}`;
 
 const tiles=rows=>rows.filter(Boolean).map(([b,h,p])=>`<div><div class="big">${esc(b)}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
-// A session's name as shown. Private courts have no name worth showing (PodPlay names them after the booker).
-const sessionName=(e,fallback='')=>e.booking?'a private court session':e.name||fallback;
+const sessionName=(e,fallback='')=>e.booking?`a ${TYPE_NOUN['Private courts']}`:e.name||fallback;
 const cap=x=>x.replace(/^./,c=>c.toUpperCase());
 const YOU={i:'you',my:'your'},ME={i:'I',my:'my'};
 const headline=(s,{i,my})=>[
@@ -29,7 +28,7 @@ function littleTiles(s){
   if(top)out.push(['Your standing date',slotName(top),`${top.location?`At ${top.location}${s.multi?` (${top.club})`:''}, `:''}${plural(top.n,'time')}.`
     +(tie?` Tied with ${slotName(tie)}${tie.location?` at ${tie.location}`:''}.`:'')]);
   if(r.n>=3)out.push(['Most days in a row',`${r.n} days`,`${md(r.from)} to ${md(r.to)}.`]);
-  if(hol.length)out.push(['Holiday hero',hol.length===1?hol[0].name.replace(/^the /,'').replace(/^./,c=>c.toUpperCase()):plural(hol.length,'holiday'),
+  if(hol.length)out.push(['Holiday hero',hol.length===1?cap(hol[0].name.replace(/^the /,'')):plural(hol.length,'holiday'),
     `You played on ${andList(hol.map(h=>h.name))}.`]);
   if(s.noMonthOff&&s.months.length>=4)out.push(['No month off',`${s.months.length} months`,`You played every month from ${from} to ${to}.`]);
   if(crew.length)out.push(['Your day-one crew',(crew.length>3?`${crew.slice(0,3).join(', ')} and ${crew.length-3} more`:andList(crew)),
@@ -47,10 +46,10 @@ const SECTIONS=[
      :`${esc(s.you)}'s ${s.year} at ${esc(s.venue)}<small>${plural(s.total,'session')} in your ${word(parts.length,'file')}</small>`;
  }},
  {id:'hero',paint(s){
-   const {n,first,last}=s;
+   const {n,first,last}=s,name=sessionName(first);
    $('kick').textContent=byline(s);
    $('h1').innerHTML=`${plural(n,'session')}. <b>${plural(s.hours,'hour')} on court.</b>`;
-   $('heroLede').textContent=n===1?`One session, ${sessionName(first)?sessionName(first)+' ':''}on ${md(first.when)}. Here's how it went.`
+   $('heroLede').textContent=n===1?`One session, ${name?name+' ':''}on ${md(first.when)}. Here's how it went.`
      :`From ${sessionName(first,'your first session')} on ${md(first.when)} to ${md(last.when)}, here's your season in numbers.`;
    $('heroStats').innerHTML=headline(s,YOU).map(([v,l])=>`<div><div class="big">${v}</div><span>${l}</span></div>`).join('');
  }},
@@ -131,7 +130,7 @@ const SECTIONS=[
    $('coaches').innerHTML=coaches.map(c=>`<div><span>${esc(c.name)}</span><i style="width:${c.n/top.n*100}%"></i><b>${c.n}</b></div>`).join('');
  }},
  {id:'crewBox',show:s=>s.crew.length,paint(s){
-   $('crP').textContent=`${plural(s.privN,'private court session')} this year. These players joined you there:`;
+   $('crP').textContent=`${plural(s.privN,TYPE_NOUN['Private courts'])} this year. These players joined you there:`;
    $('crew').innerHTML=s.crew.slice(0,24).map(p=>`<span>${esc(p.name)}<b>${p.n}</b></span>`).join('');
  }},
  {id:'little',paint(s){
@@ -240,9 +239,9 @@ const CARDS=[
      c.fillStyle='rgba(11,22,48,.12)';c.fillRect(M,y+72,W-2*M,2);
    });
  }},
- {key:'played',theme:{bg:K.turf,fg:'#fff',soft:'rgba(255,255,255,.75)',big:K.ball,label:'rgba(255,255,255,.85)'},draw(c,s){
-   const {slots:[slot],daysInRow:r,holidays:hol}=s,{fg,big=fg,label=fg}=this.theme;
-   c.fillStyle=fg;c.font=AF(900,104);c.fillText('How I played.',M,440);
+ {key:'played',theme:{bg:K.turf,fg:'#fff',soft:'rgba(255,255,255,.75)'},draw(c,s){
+   const {slots:[slot],daysInRow:r,holidays:hol}=s;
+   c.fillStyle='#fff';c.font=AF(900,104);c.fillText('How I played.',M,440);
    [
      [s.persona[0],'my pickleball persona'],
      ...s.types.slice(0,2).map(t=>[String(t.n),word(t.n,TYPE_NOUN[t.type])]),
@@ -251,7 +250,7 @@ const CARDS=[
      r.n>=3&&[`${r.n} days`,'my most days in a row'],
      hol.length>1&&[String(hol.length),'holidays on court'],
      s.doubles.length&&[String(s.doubles.length),word(s.doubles.length,'doubleheader day')]
-   ].filter(Boolean).slice(0,6).forEach(([b,l],i)=>row(c,b,l,590+i*162,big,label));
+   ].filter(Boolean).slice(0,6).forEach(([b,l],i)=>row(c,b,l,590+i*162,K.ball,'rgba(255,255,255,.85)'));
  }}
 ];
 
@@ -368,7 +367,6 @@ $('deskToggle').addEventListener('click',e=>{
   e.currentTarget.firstChild.textContent=open?'On a computer? Hide the steps':'On a computer? Show the steps';
 });
 
-// Easter egg: tap the hero ball. Games go to 11.
 {
   const ball=$('heroBall');let taps=0,timer;
   const toast=msg=>{let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.append(el)}
@@ -381,7 +379,6 @@ $('deskToggle').addEventListener('click',e=>{
 console.log('%cPickleball Wrapped','font:800 18px sans-serif;color:#dcf23c;background:#0b1630;padding:6px 10px;border-radius:6px',
   '\nPoking around? The code is on GitHub: https://github.com/mumumumu/pickleball-wrapped');
 
-// Phones: iPhone/Android steps behind a toggle, starting on the visitor's own phone.
 {
   const pick=os=>{for(const [k,tab,panel] of [['ios','pickIOS','bubIOS'],['android','pickAndroid','bubAndroid']]){
     $(tab).setAttribute('aria-selected',k===os);$(panel).hidden=k!==os}};
